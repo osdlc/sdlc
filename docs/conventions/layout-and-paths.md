@@ -2,23 +2,33 @@
 
 |          |                                                                                    |
 | -------- | ---------------------------------------------------------------------------------- |
-| Status   | Draft, for the owner's ruling. Nothing here is settled.                            |
+| Status   | Draft. The owner's direction so far is listed below; the rest is proposed.         |
 | Settles  | Which folders and files `sdlc` uses in a repo, and how a path is written           |
 | Based on | A review of `sdlc` 0.19 in `sksizer/dev`, at `a7c43ee643`, on 2026-12-16           |
 | Used by  | The `sdlc.yaml` spec of the 0.1 mockup, [#4](https://github.com/osdlc/sdlc/pull/4) |
 
-Part 1 is what `sdlc` 0.19 does today. Part 2 is the proposed convention. Part 3 lists the calls
-to make.
+Part 1 is what `sdlc` 0.19 does today. Part 2 is the convention. Part 3 lists the calls still to
+make.
 
 ## Terms
 
-| Term         | Means                                                           |
-| ------------ | --------------------------------------------------------------- |
-| Project root | The folder that holds `sdlc.yaml`                               |
-| sdlc root    | The folder of committed files `sdlc` keeps for the project      |
-| State folder | The folder of files `sdlc` writes as it runs, which git ignores |
-| Project path | A path from the project root, the same on every machine         |
-| Machine path | A path that is a fact about one machine: absolute, or under `~` |
+| Term         | Means                                                                  |
+| ------------ | ---------------------------------------------------------------------- |
+| Project root | The folder that holds `sdlc/sdlc.yaml`                                 |
+| sdlc folder  | `sdlc/`, at the project root: everything `sdlc` keeps in the repo      |
+| Local folder | `sdlc/.local/`: what is one person's or one machine's, never committed |
+| Project path | A path from the project root, the same on every machine                |
+| Machine path | A path that is a fact about one machine: absolute, or under `~`        |
+
+## The owner's direction so far
+
+| Date       | Direction                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-16 | Entity documents default to `sdlc/entities`, apart from a repo's existing documents.                     |
+| 2026-12-16 | Machine paths are kept out of repo-level files.                                                          |
+| 2026-12-16 | Desktop state is kept to a minimum.                                                                      |
+| 2026-12-16 | The config file is `sdlc.yaml`, inside `sdlc/`, so a file finder finds it by name. Raised as a question. |
+| 2026-12-16 | The local folder is inside `sdlc/`, as `.local`, so all of `sdlc` is in one place. "Probably."           |
 
 ## Part 1: what sdlc 0.19 does today
 
@@ -89,33 +99,47 @@ That decision, still proposed, counts about 1,100 uses of a bare
 | 6   | Three finders use three sets of markers.                                                                  | The same folder can be a project to one command and not to another                                                      |
 | 7   | A nested `sdlc.yaml` means two things: a project of its own, and an override of `verify` for a subtree.   | The two readings can disagree on one file                                                                               |
 
-## Part 2: the proposed convention
+## Part 2: the convention
 
 ### The layout
 
 ```
 <project root>/
-  sdlc.yaml            the project's config             committed
-  sdlc.local.yaml      one person's config              ignored
-  sdlc/                the sdlc root                    committed, all of it
-    entities/          the entity documents
-    quality/           checks and gates, when they come
-  .sdlc/               the state folder                 ignored, all of it
+  sdlc/                    the sdlc folder
+    sdlc.yaml              the project's config         committed
+    entities/              the entity documents         committed
+    quality/               checks and gates, later      committed
+    .local/                the local folder             never committed
+      sdlc.local.yaml      one person's config
+      .gitignore           one rule, `*`
 ```
 
-Outside the repo: `<config-home>/sdlc/config.yaml`, the machine file, when it comes.
+The repo's root gains one entry. Outside the repo there is the machine file, when it comes.
 
 ### Rules
 
-| #   | Rule                                                                                                                                          |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `sdlc.yaml` marks the project root. It is the only marker, and one finder reads it.                                                           |
-| 2   | Every committed file `sdlc` keeps for a project is under the sdlc root. The two config files are the exception: they sit at the project root. |
-| 3   | Nothing under the state folder is committed. `.gitignore` holds one line for it, with no exceptions.                                          |
-| 4   | A folder under the sdlc root is named for what it holds, as a plural noun: `entities`, `kits`.                                                |
-| 5   | `sdlc` writes nowhere else in the repo, except a file the user asked for by name, such as `.mcp.json`.                                        |
-| 6   | Each default is `{root}/<name>`. Setting `root` moves them all. Setting one key moves that one.                                               |
-| 7   | A nested `sdlc.yaml` is a project of its own. Overrides for a subtree are a later matter and get another name.                                |
+| #   | Rule                                                                                                                                |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Everything `sdlc` keeps in a repo is under `sdlc/`. The folder's name is fixed: no key moves it.                                    |
+| 2   | `sdlc/sdlc.yaml` marks the project root. It is the only marker, and one finder reads it.                                            |
+| 3   | Everything under `sdlc/` is committed, except `sdlc/.local/`. Nothing under `sdlc/.local/` is committed.                            |
+| 4   | `sdlc/.local/` ignores itself, with a `.gitignore` that holds `*`. `sdlc` never edits the repo's own `.gitignore`.                  |
+| 5   | `sdlc/.local/` is safe to delete. It holds what can be asked again or built again. What has to last is committed, or on the remote. |
+| 6   | A folder under `sdlc/` is named for what it holds, as a plural noun: `entities`, `kits`.                                            |
+| 7   | A key may move one folder's content out of `sdlc/`, as `entities` does. No key moves the config file or the local folder.           |
+| 8   | `sdlc` writes nowhere else in the repo, except a file the user asks for by name, such as `.mcp.json`.                               |
+| 9   | A nested `sdlc/sdlc.yaml` is a project of its own. Overrides for a subtree are a later matter and get another name.                 |
+
+Rule 5 follows from the owner's aim to keep desktop state small. It is a limit on later work: each
+kind of state 0.19 keeps in `.sdlc/` needs a home that fits it.
+
+| In `.sdlc/` today                                                    | Lost if deleted | Under rule 5                                                       |
+| -------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------ |
+| Caches: quality baselines, the plugin copy, PR check records         | No              | `sdlc/.local/`                                                     |
+| Records: the usage ledger, the agent log, PR evidence, receipts      | Yes             | Committed or on the remote if they matter. If not, they are cache. |
+| Control state: `pause.json`, `cooldowns.json`, schedules, PR cursors | Yes             | The remote, as leases already are, in git refs                     |
+| Work in progress: `worktrees/`                                       | Yes             | Branches pushed early, so a worktree can be built again            |
+| Committed by exception: `checks.d/`, `skill-ext/`, `rumdl.base.toml` | They are in git | `sdlc/`                                                            |
 
 ### Paths in a config file
 
@@ -124,19 +148,17 @@ Outside the repo: `<config-home>/sdlc/config.yaml`, the machine file, when it co
 | 1   | There are two kinds of path value: a project path and a machine path. Each key takes one kind, and its text says which.                                        |
 | 2   | A project path is from the project root. It has `/` between folders on every platform, no leading `/` or drive letter, no `..`, no `~`, and no `/` at the end. |
 | 3   | A project path must stay inside the project. The check follows symlinks, through `@osdlc/path-guard`.                                                          |
-| 4   | A machine path is absolute or starts with `~`. It is taken only from `sdlc.local.yaml` and the machine file.                                                   |
-| 5   | So `sdlc.yaml`, the committed file, holds project paths alone, and reads the same on every machine.                                                            |
-| 6   | A path may hold tokens, written `{name}`. `{root}` is built in and is the sdlc root. A name nothing defines is an error.                                       |
-| 7   | The `paths:` map of 0.19 uses the same form for machine folders. It comes later, and `root` is not a name it may define.                                       |
-| 8   | A key that holds a folder is a noun for what the folder holds. A key that holds a file ends in `_file`. No key ends in `_dir` or `_path`.                      |
-| 9   | A glob is from the project root and follows the rules of a project path.                                                                                       |
+| 4   | A machine path is absolute or starts with `~`. It is never taken from `sdlc/sdlc.yaml`. It is taken from the local file and the machine file.                  |
+| 5   | So the committed file holds project paths alone, and reads the same on every machine.                                                                          |
+| 6   | Version 0 has no key that takes a machine path, and no tokens. The `{name}` form of 0.19's `paths:` map is kept for when machine folders come over.            |
+| 7   | A key that holds a folder is a noun for what the folder holds. A key that holds a file ends in `_file`. No key ends in `_dir` or `_path`.                      |
+| 8   | A glob is from the project root and follows the rules of a project path.                                                                                       |
 
-The keys of version 0, by these rules:
+The one path key of version 0:
 
-| Key        | Kind         | Default           |
-| ---------- | ------------ | ----------------- |
-| `root`     | Project path | `sdlc`            |
-| `entities` | Project path | `{root}/entities` |
+| Key        | Kind         | Default         |
+| ---------- | ------------ | --------------- |
+| `entities` | Project path | `sdlc/entities` |
 
 ### Paths in output and in prose
 
@@ -150,36 +172,37 @@ The keys of version 0, by these rules:
 
 ### What 0.1 needs of this
 
-- `sdlc.yaml` and `sdlc.local.yaml` at the project root.
+- `sdlc/sdlc.yaml`, and the key `entities`.
 - `sdlc/entities/`.
-- The keys `root` and `entities`, and the `{root}` token.
-- One line in `.gitignore` for `sdlc.local.yaml`. 0.1 writes no state, so it adds no line for
-  `.sdlc/`, and does not use the folder.
+- `sdlc/.local/`, with its `.gitignore` and one file, `sdlc.local.yaml`: which model drafts.
+- Nothing else. 0.1 writes no state and reads no machine file.
 
 ## What would change in sksizer/dev
 
 None of this is needed for 0.1. It is what 0.19 would do to follow the convention.
 
-| Today                               | Becomes                | Size                                                                                                                          |
-| ----------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `docs/planning/`                    | `sdlc/entities/`       | Large. 59 source files spell the path, and every doc link moves. It can wait: `entities: docs/planning` keeps it where it is. |
-| `.sdlc/checks.d/`                   | `sdlc/checks/`         | Small. The key `quality.checks_dir` exists.                                                                                   |
-| `.sdlc/skill-ext/`                  | `sdlc/skill-ext/`      | Small                                                                                                                         |
-| `.sdlc/rumdl.base.toml`             | `sdlc/rumdl.base.toml` | Small. One line in the root `.rumdl.toml` names it.                                                                           |
-| `sdlc/quality/`                     | Stays                  | Its default becomes `{root}/quality`                                                                                          |
-| The `.gitignore` block for `.sdlc/` | One line               | After the three moves above                                                                                                   |
-| Three finders                       | One                    | Part of `D-JLKF`                                                                                                              |
+| Today                               | Becomes                              | Size                                                                                                     |
+| ----------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `sdlc.yaml`, at the project root    | `sdlc/sdlc.yaml`                     | Medium. The path is pinned in the config loader. `SDLC_CONFIG` can already name another file.            |
+| `sdlc.local.yaml`, beside it        | `sdlc/.local/sdlc.local.yaml`        | Small, with the move above                                                                               |
+| `docs/planning/`                    | `sdlc/entities/`                     | Large. 59 source files spell the path, and every doc link moves. `entities: docs/planning` lets it wait. |
+| `.sdlc/checks.d/`                   | `sdlc/checks/`                       | Small. The key `quality.checks_dir` exists.                                                              |
+| `.sdlc/skill-ext/`                  | `sdlc/skill-ext/`                    | Small                                                                                                    |
+| `.sdlc/rumdl.base.toml`             | `sdlc/rumdl.base.toml`               | Small. The root `.rumdl.toml` names it.                                                                  |
+| `sdlc/quality/`                     | Stays                                | None                                                                                                     |
+| The rest of `.sdlc/`                | `sdlc/.local/`, or a home that lasts | Large, and not sized. See the table under rule 5.                                                        |
+| The `.gitignore` block for `.sdlc/` | Gone                                 | After the moves above                                                                                    |
+| Three finders                       | One                                  | Part of `D-JLKF`                                                                                         |
 
-## Part 3: the calls to make
+## Part 3: the calls still to make
 
-| #   | Question                                                                                            | Recommendation                                                                                                   |
-| --- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 1   | Is the split by folder: committed in `sdlc/`, ignored in `.sdlc/`, no exceptions?                   | Yes. It is the one rule that removes the list in `.gitignore`.                                                   |
-| 2   | `sdlc/` and `.sdlc/` differ by a dot. Is that too close?                                            | Keep both. A dot folder is the usual home of a tool's own state. The other choice is to rename the state folder. |
-| 3   | Does 0.1 have the `{root}` token, or is the default of `entities` a rule in prose?                  | The token. It is the form 0.19 already uses, and later defaults need it.                                         |
-| 4   | Are machine paths kept out of `sdlc.yaml`?                                                          | Yes. 0.19 lets the project file hold `~` in `paths:`. That would end when `paths:` comes over.                   |
-| 5   | The naming rule for path keys: a noun for a folder, `_file` for a file.                             | Yes. A 0.19 key takes its new name when it comes over, not before.                                               |
-| 6   | Does a command print paths from the project root? corpus-schema prints them from the corpus folder. | From the project root. `sdlc` rewrites what corpus-schema reports.                                               |
-| 7   | Is the key named `root`? The words "project root" and the flag `--project-root` are close.          | Keep `root`, and say "sdlc root" in prose. `home` is the other candidate.                                        |
-| 8   | When does `sksizer/dev` move `docs/planning`?                                                       | After 0.19 reads the `entities` key. Not before 0.1 ships.                                                       |
-| 9   | Does this become a decision record in `sksizer/dev` too?                                            | Yes, one that points here, so 0.19 work follows the same rules.                                                  |
+| #   | Question                                                                                            | Recommendation                                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Is the local file `sdlc/.local/sdlc.local.yaml`, though the folder already says `.local`?           | Yes. It is the name 0.19 uses, and a file finder tells it from `sdlc.yaml` at a glance.                                            |
+| 2   | Is "safe to delete" a rule for `sdlc/.local/`, or an aim?                                           | A rule for new work. For what comes over from 0.19, an aim until each kind of state has a home.                                    |
+| 3   | Does 0.1 read a 0.19 project's `sdlc.yaml` from the project root?                                   | Yes, when there is no `sdlc/sdlc.yaml`, so one repo can use both tools before it moves the file.                                   |
+| 4   | The machine file of 0.19 is `<config-home>/sdlc/config.yaml`. Does it become `sdlc.yaml`?           | Yes, when it comes over, so the file has one name everywhere. Whether `@osdlc/config-layers` lets the name change was not checked. |
+| 5   | The naming rule for path keys: a noun for a folder, `_file` for a file.                             | Yes. A 0.19 key takes its new name when it comes over, not before.                                                                 |
+| 6   | Does a command print paths from the project root? corpus-schema prints them from the corpus folder. | From the project root. `sdlc` rewrites what corpus-schema reports.                                                                 |
+| 7   | When does `sksizer/dev` move its config and `docs/planning`?                                        | After 0.19 reads `sdlc/sdlc.yaml` and the `entities` key. Not before 0.1 ships.                                                    |
+| 8   | Does this become a decision record in `sksizer/dev` too?                                            | Yes, one that points here, so 0.19 work follows the same rules.                                                                    |

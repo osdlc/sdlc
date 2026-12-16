@@ -128,7 +128,7 @@ The repo's root gains one entry. Outside the repo there is the machine file, whe
 | 5   | `sdlc/.local/` is safe to delete. It holds what can be asked again or built again. What has to last is committed, or on the remote. |
 | 6   | A folder under `sdlc/` is named for what it holds, as a plural noun: `entities`, `kits`.                                            |
 | 7   | A key may move one folder's content out of `sdlc/`, as `entities` does. No key moves the config file or the local folder.           |
-| 8   | `sdlc` writes nowhere else in the repo, except a file the user asks for by name, such as `.mcp.json`.                               |
+| 8   | `sdlc` writes nowhere else in the repo, except a file the user asks for by name: `.mcp.json`, or the skill of a coding agent.       |
 | 9   | A nested `sdlc/sdlc.yaml` is a project of its own. Overrides for a subtree are a later matter and get another name.                 |
 
 Rule 5 follows from the owner's aim to keep desktop state small. It is a limit on later work: each
@@ -175,8 +175,8 @@ The one path key of version 0:
 
 - `sdlc/sdlc.yaml`, and the key `entities`.
 - `sdlc/entities/`.
-- `sdlc/.local/`, with its `.gitignore` and one file, `sdlc.local.yaml`: which model drafts.
-- Nothing else. 0.1 writes no state and reads no machine file.
+- A skill file for the user's coding agent, outside `sdlc/`, where that agent looks for it.
+- Nothing in `sdlc/.local/`. 0.1 writes no state, has no local config and reads no machine file.
 
 ## The migration of sksizer/dev
 

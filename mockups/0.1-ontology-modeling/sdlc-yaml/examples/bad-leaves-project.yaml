@@ -1,2 +1,2 @@
-# root must stay inside the project.
-root: ../shared/sdlc
+# entities must stay inside the project.
+entities: ../shared/entities

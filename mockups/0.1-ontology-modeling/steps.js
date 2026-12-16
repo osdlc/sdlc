@@ -97,12 +97,11 @@ const KIT_NODES = KIT.map((item) => ({
 // ---- The project's own files ----------------------------------------------------------------
 
 const SDLC_YAML = `# yaml-language-server: $schema=https://raw.githubusercontent.com/osdlc/sdlc/main/schema/sdlc.schema.json
-# Marks this folder as an sdlc project. The keys are in the sdlc.yaml spec, version 0.
-root: sdlc
+# The project's sdlc config. The keys are in the sdlc.yaml spec, version 0.
 entities: sdlc/entities
 `
 
-const SDLC_LOCAL_YAML = `# Yours alone: this file is not committed.
+const SDLC_LOCAL_YAML = `# Yours alone: nothing under sdlc/.local/ is committed.
 # The model that drafts records for you. It runs through a tool you already have.
 assistant:
   profile: [claude/sonnet]
@@ -247,7 +246,7 @@ const STEPS = [
       ['o', 'sdlc 0.1.0'],
       ['b'],
       ['c', 'sdlc product list'],
-      ['e', 'sdlc: no sdlc.yaml here or in any folder above'],
+      ['e', 'sdlc: no sdlc/sdlc.yaml here or in any folder above'],
       ['d', '      run `sdlc setup` to start a project'],
     ],
     files: {
@@ -260,14 +259,14 @@ const STEPS = [
   },
   {
     title: 'Set up: connect your project',
-    lede: 'The wizard is the one sdlc has today, cut to the four sections that 0.1 needs. The first says where things go. By default sdlc has a root folder of its own, <code>sdlc/</code>, and the entity documents sit in <code>sdlc/entities</code>, apart from the docs the repo already has. The questions about the product are new.',
+    lede: 'The wizard is the one sdlc has today, cut to the four sections that 0.1 needs. The first says where things go. Everything sdlc keeps is in one folder, <code>sdlc/</code>: its config, and the entity documents in <code>sdlc/entities</code>, apart from the docs the repo already has. The questions about the product are new.',
     term: [
       ['c', 'sdlc setup'],
       ['d', 'sdlc 0.1.0. Set up a project in ~/work/trailhead'],
       ['b'],
       ['h', '1 of 4  Connect your project'],
-      ['d', 'sdlc keeps its files in sdlc/, and the entity documents in sdlc/entities.'],
-      ['q', 'Keep these defaults?', 'yes'],
+      ['d', 'sdlc keeps everything in one folder, sdlc/. The entity documents go in sdlc/entities.'],
+      ['q', 'Keep the entity documents there?', 'yes'],
       ['q', 'What is the product called?', 'Trailhead'],
       ['q', 'Say what it is in one line.', 'An app that plans a day hike from a place, a distance and the weather.'],
     ],
@@ -309,7 +308,7 @@ const STEPS = [
       ['q', 'Which one drafts for you?', 'claude'],
       ['q', 'Which model?', 'sonnet'],
       ['b'],
-      ['d', "This choice is yours, not the project's. It goes in sdlc.local.yaml, which is not committed."],
+      ['d', "This choice is yours, not the project's. It goes in sdlc/.local/, which is not committed."],
     ],
     files: {},
     focus: 'README.md',
@@ -319,26 +318,26 @@ const STEPS = [
     lede: 'It shows every file it would write and waits. On yes, it writes them on a branch. The product is the first record you made; the kit brings nine more.',
     term: [
       ['d', 'This will write, on a new branch sdlc/setup:'],
-      ['o', '  + sdlc.yaml'],
+      ['o', '  + sdlc/sdlc.yaml'],
       ['o', '  + sdlc/entities/entities.corpus-schema.md'],
       ['o', '  + sdlc/entities/products/PR-7K2M-trailhead.md'],
       ['o', '  + sdlc/entities/principles/     3 from the starter kit'],
       ['o', '  + sdlc/entities/terms/          6 from the starter kit'],
       ['o', '  + sdlc/entities/{drivers,capabilities,decisions}/.gitkeep'],
-      ['o', '  ~ .gitignore                    one line more: sdlc.local.yaml'],
       ['d', 'and, on this machine only:'],
-      ['o', '  + sdlc.local.yaml'],
+      ['o', '  + sdlc/.local/sdlc.local.yaml'],
+      ['o', '  + sdlc/.local/.gitignore        ignores the whole folder, so yours is not touched'],
       ['b'],
       ['q', 'Write these files?', 'yes'],
-      ['o', 'wrote: 16 files on branch sdlc/setup, and sdlc.local.yaml'],
+      ['o', 'wrote: 15 files on branch sdlc/setup, and 2 in sdlc/.local/'],
       ['k', 'ok: entities: 0 capabilities, 0 decisions, 0 drivers, 3 principles, 1 products, 6 terms'],
       ['b'],
       ['d', 'Next: say why the product exists.  sdlc driver create'],
     ],
     files: {
-      '.gitignore': 'node_modules/\nsdlc.local.yaml\n',
-      'sdlc.yaml': SDLC_YAML,
-      'sdlc.local.yaml': SDLC_LOCAL_YAML,
+      'sdlc/sdlc.yaml': SDLC_YAML,
+      'sdlc/.local/sdlc.local.yaml': SDLC_LOCAL_YAML,
+      'sdlc/.local/.gitignore': '# Nothing in this folder is committed. It is safe to delete.\n*\n',
       [P + 'entities.corpus-schema.md']: ROOT_FILE,
       [P + 'products/PR-7K2M-trailhead.md']: PRODUCT,
       ...KIT_FILES,
@@ -351,26 +350,26 @@ const STEPS = [
   },
   {
     title: 'sdlc.yaml and its starter spec',
-    lede: 'Two small files. <code>sdlc.yaml</code> is the project’s and is committed. <code>sdlc.local.yaml</code> is one person’s and is not. The spec says what each key means, what an unknown key does and what a bad value does. <a href="sdlc-yaml/SPEC.md">Read the spec</a>.',
+    lede: 'Two small files, both under <code>sdlc/</code>. <code>sdlc.yaml</code> is the project’s and is committed. <code>.local/sdlc.local.yaml</code> is one person’s and is not. The spec says what each key means, what an unknown key does and what a bad value does. <a href="sdlc-yaml/SPEC.md">Read the spec</a>.',
     term: [
       ['c', 'sdlc config check'],
-      ['k', 'ok: sdlc.yaml: spec version 0, 2 keys set'],
-      ['k', 'ok: sdlc.local.yaml: spec version 0, 1 key set'],
+      ['k', 'ok: sdlc/sdlc.yaml: spec version 0, 1 key set'],
+      ['k', 'ok: sdlc/.local/sdlc.local.yaml: spec version 0, 1 key set'],
       ['b'],
-      ['d', '# a typo in sdlc.yaml: "entites: sdlc/entities"'],
+      ['d', '# a typo in sdlc/sdlc.yaml: "entites: sdlc/entities"'],
       ['c', 'sdlc config check'],
-      ['w', 'warning: sdlc.yaml: entites: not a key of spec version 0'],
-      ['k', 'ok: sdlc.yaml: spec version 0, 1 key set'],
-      ['k', 'ok: sdlc.local.yaml: spec version 0, 1 key set'],
+      ['w', 'warning: sdlc/sdlc.yaml: entites: not a key of spec version 0'],
+      ['k', 'ok: sdlc/sdlc.yaml: spec version 0, 0 keys set'],
+      ['k', 'ok: sdlc/.local/sdlc.local.yaml: spec version 0, 1 key set'],
       ['b'],
-      ['d', '# a bad value in sdlc.local.yaml: "profile: claude"'],
+      ['d', '# a bad value in sdlc/.local/sdlc.local.yaml: "profile: claude"'],
       ['c', 'sdlc config check'],
-      ['k', 'ok: sdlc.yaml: spec version 0, 2 keys set'],
-      ['e', 'sdlc.local.yaml: assistant.profile: must be a list of references, such as [claude/sonnet]'],
-      ['e', 'sdlc.local.yaml: 1 error(s)'],
+      ['k', 'ok: sdlc/sdlc.yaml: spec version 0, 1 key set'],
+      ['e', 'sdlc/.local/sdlc.local.yaml: assistant.profile: must be a list of references, such as [claude/sonnet]'],
+      ['e', 'sdlc/.local/sdlc.local.yaml: 1 error(s)'],
     ],
     files: {},
-    focus: 'sdlc.local.yaml',
+    focus: 'sdlc/.local/sdlc.local.yaml',
   },
   {
     title: 'Why: drivers',
@@ -559,14 +558,14 @@ const STEPS = [
       ['o', '  decision     a choice, with its reasons'],
       ['o', '  review       list the records that wait for a person'],
       ['o', '  validate     check every record and every link'],
-      ['o', '  config       check sdlc.yaml against its spec'],
+      ['o', '  config       check sdlc/sdlc.yaml against its spec'],
       ['o', '  mcp          serve the read commands to an agent'],
       ['o', '  serve-api    serve the read commands over local HTTP'],
       ['b'],
       ['d', 'Each kind has create, get, list, update and draft. Every command takes --json.'],
     ],
     files: {},
-    focus: 'sdlc.yaml',
+    focus: 'sdlc/sdlc.yaml',
   },
 ]
 

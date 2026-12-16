@@ -26,26 +26,63 @@ Open [index.html](index.html) in a browser. It needs no server. The arrow keys m
 
 More: [step 4, bring your own model](shots/step-04-light.png),
 [step 5, the files and the kit](shots/step-05-light.png) and
-[step 10, in the dark theme](shots/step-10-dark.png).
+[step 13, an agent over MCP, in the dark theme](shots/step-13-dark.png).
 
 ## The walk
 
-| Step | The user                                | What it shows                                                                    |
-| ---- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| 1    | Installs from npm                       | A command with no project says to run `sdlc setup`                               |
-| 2    | Runs `sdlc setup`: connect              | Where the documents live, and what the product is                                |
-| 3    | Picks the kinds and a kit               | Six kinds. The `starter` kit: 3 principles and 6 terms                           |
-| 4    | Picks a model of their own              | Tools found on the machine. One drafts, or none does.                            |
-| 5    | Agrees to the plan                      | 15 files on a branch, and 2 in `sdlc/.local/`. The model starts with 10 records. |
-| 6    | Checks the two config files             | The starter spec: a warning for an unknown key, an error for a bad value         |
-| 7    | Adds drivers by hand                    | Why the product exists. A value the kind does not list is refused.               |
-| 8    | Adds a capability, and has two drafted  | The assistant proposes, the schema checks, the user picks                        |
-| 9    | Signs off the drafts                    | `sdlc review` lists what waits. `update --reviewed` clears the mark.             |
-| 10   | Adds a principle, a term and a decision | The project's own, beside the kit's                                              |
-| 11   | Runs `sdlc validate`                    | A broken link is named by file, field and rule                                   |
-| 12   | Lists, and moves a state                | The same five verbs for every kind                                               |
-| 13   | Registers the MCP server                | An agent reads the same model. Writes are not offered.                           |
-| 14   | Runs `sdlc --help`                      | The whole of 0.1                                                                 |
+| Step | The user                                | What it shows                                                                              |
+| ---- | --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1    | Installs from npm                       | A command with no project says to run `sdlc setup`                                         |
+| 2    | Runs `sdlc setup`: connect              | Where the documents live, and what the product is                                          |
+| 3    | Picks the kinds and a kit               | Six kinds. The `starter` kit: 3 principles and 6 terms                                     |
+| 4    | Picks a model of their own              | Tools found on the machine. One drafts, or none does.                                      |
+| 5    | Agrees to the plan                      | 15 files on a branch, and 2 in `sdlc/.local/`. The model starts with 10 records.           |
+| 6    | Checks the two config files             | The starter spec: a warning for an unknown key, an error for a bad value                   |
+| 7    | Adds drivers by hand                    | Why the product exists. A value the kind does not list is refused.                         |
+| 8    | Adds a capability, and has two drafted  | The assistant proposes, the schema checks, the user picks                                  |
+| 9    | Signs off the drafts                    | `sdlc review` lists what waits. `sdlc review approve` clears the mark, at a terminal only. |
+| 10   | Adds a principle, a term and a decision | The project's own, beside the kit's                                                        |
+| 11   | Runs `sdlc validate`                    | A broken link is named by file, field and rule                                             |
+| 12   | Lists, and moves a state                | The same five verbs for every kind                                                         |
+| 13   | Registers the MCP server                | An agent reads the model and writes to it. What it writes waits for a person.              |
+| 14   | Runs `sdlc serve-api`                   | The same commands over local HTTP, with a token                                            |
+| 15   | Runs `sdlc --help`                      | The whole of 0.1                                                                           |
+
+## The commands
+
+Each command is declared once, on the `@osdlc/cli-tool` command tree. The command line, the MCP
+tools and the HTTP API are three views of that one declaration, all in 0.1.
+
+| Verb     | Does                                                                     | Example                                                              | CLI | MCP | HTTP |
+| -------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------- | --- | --- | ---- |
+| `create` | Writes one new record, checked against the kind's schema first           | `sdlc driver create "No signal" --kind pain-point --product PR-7K2M` | Yes | Yes | Yes  |
+| `get`    | Shows one record                                                         | `sdlc capability get C-8FJA`                                         | Yes | Yes | Yes  |
+| `list`   | Lists the records of a kind, with filters on its fields                  | `sdlc capability list --product PR-7K2M`                             | Yes | Yes | Yes  |
+| `update` | Changes fields of one record: its state, title or links                  | `sdlc capability update C-8FJA --state open/building`                | Yes | Yes | Yes  |
+| `draft`  | Asks the user's own model to propose records, and writes the ones picked | `sdlc capability draft --for DR-3QX9`                                | Yes | No  | No   |
+
+The verbs are the same for all six kinds: `product`, `driver`, `capability`, `principle`, `term`
+and `decision`. Beside them:
+
+| Command          | Does                                     | CLI | MCP | HTTP |
+| ---------------- | ---------------------------------------- | --- | --- | ---- |
+| `review`         | Lists the records that wait for a person | Yes | Yes | Yes  |
+| `review approve` | Signs records off                        | Yes | No  | No   |
+| `validate`       | Checks every record and every link       | Yes | Yes | Yes  |
+| `config check`   | Checks the config files against the spec | Yes | Yes | Yes  |
+| `setup`          | The wizard                               | Yes | No  | No   |
+
+- **No `delete`.** A record that no longer holds moves to a closed state, such as
+  `closed/retired`. A record made by mistake is removed with git.
+- **Left for later, from `sdlc` 0.19:** `search` and `related`, which every kind has there.
+- **Tool names** are the command's words joined with `_`: `capability_list`, `decision_create`.
+- **HTTP** is one address for each command, `POST /commands/capability/list`, not one for each
+  record. `GET /schema` lists the commands. It listens on `127.0.0.1` alone and every call needs
+  the token `serve-api` prints.
+- **A write by an agent waits for a person.** A record made over MCP carries
+  `need_human_review: true` and `provenance: "mcp:<client>"`. `review approve` is `cli-only`, so
+  an agent cannot sign off its own work: over HTTP the call answers 403.
+- **`--read-only`** on `sdlc mcp` offers the 15 read tools alone.
 
 ## The wizard that exists
 
@@ -100,7 +137,7 @@ agent asking `sdlc`.
 
 ## What is real
 
-- The records. The files after steps 5, 7, 8, 9, 10 and 14 validate with `@osdlc/corpus-schema`
+- The records. The files after steps 5, 7, 8, 9, 10, 13 and 15 validate with `@osdlc/corpus-schema`
   0.9.0 against `@osdlc/corpus-profile-sdlc` 0.2.0.
 - The kit's content. The three principles and the terms `driver`, `principle` and `decision` are
   from the `base` and `sdlc-terms` kits of `sdlc` 0.19, shortened. The terms `product`,
@@ -109,6 +146,8 @@ agent asking `sdlc`.
   what the kit service of 0.19 writes.
 - The messages of `sdlc validate` in step 11, and the refusal in step 7. They are the wording
   corpus-schema prints today.
+- The MCP and HTTP shapes in steps 13 and 14: tool names, the routes, the loopback address, the
+  token, and 403 for a `cli-only` command. They are what `@osdlc/cli-tool` documents.
 - The schema for the config files. Each example file gets the result its name says, and the
   `sdlc.yaml` of `sksizer/dev` passes with no warning.
 
@@ -120,7 +159,7 @@ some; where they differ, this mockup is the later one.
 | #   | Proposal                                                                                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | The version is 0.1.0, not 0.19.0. The tool starts its own numbers in this repo.                                                                                                                         |
-| 2   | Every kind has five verbs: `create`, `get`, `list`, `update`, `draft`. `create` takes one flag for each link.                                                                                           |
+| 2   | Every kind has five verbs: `create`, `get`, `list`, `update`, `draft`. `create` takes one flag for each link. There is no `delete`.                                                                     |
 | 3   | `sdlc setup` is the wizard of 0.19, cut to four sections. It shows the files and writes on a branch, `sdlc/setup`.                                                                                      |
 | 4   | Setup asks what the product is, and writes the product record. No step of 0.19 does.                                                                                                                    |
 | 5   | A new kit, `starter`: 3 principles and 6 terms. It is on by default.                                                                                                                                    |
@@ -132,8 +171,9 @@ some; where they differ, this mockup is the later one.
 | 11  | An unknown key in a config file is a warning. A bad value is an error. A key reserved for a later version passes in silence.                                                                            |
 | 12  | 0.1 has an assistant, on the user's own model, reached through a tool that is installed and signed in.                                                                                                  |
 | 13  | The model is set by `assistant.profile` in `sdlc/.local/sdlc.local.yaml`: one person's file, not committed.                                                                                             |
-| 14  | A drafted record waits for a person. `sdlc review` lists what waits, and `update --reviewed` clears it.                                                                                                 |
-| 15  | `sdlc mcp register` writes `.mcp.json` with `--read-only`.                                                                                                                                              |
+| 14  | A record a model wrote waits for a person, whether the assistant drafted it or an agent made it over MCP. `sdlc review` lists what waits. `sdlc review approve` clears it, at a terminal only.          |
+| 15  | MCP and the HTTP API work from the start, with every verb but `draft`: 27 commands, 12 of them writes. `--read-only` is a flag, not the default.                                                        |
+| 16  | `setup`, `draft` and `review approve` run at a terminal only.                                                                                                                                           |
 
 ## What it found
 
@@ -154,6 +194,8 @@ some; where they differ, this mockup is the later one.
 - Every `sdlc` command and its output, except the wording named above.
 - The tools found in step 4, and the assistant's three proposals in step 8. No model was called.
 - The ids. They are in the form the tool mints, picked by hand.
-- The count of 15 MCP tools: `get` and `list` for six kinds, `review`, `validate` and
-  `config check`.
+- The count of 27 MCP tools: `create`, `get`, `list` and `update` for six kinds, `review`,
+  `validate` and `config check`.
+- The port and the token in step 14, and the shape of the `/schema` answer.
+- That a write over MCP is marked for review. `@osdlc/cli-tool` does not do that; `sdlc` would.
 - The schema address in the first line of `sdlc/sdlc.yaml`. No file is there yet.

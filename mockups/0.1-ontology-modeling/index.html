@@ -799,7 +799,8 @@
           if (members.length === 0) continue
           const newest = members.at(-1)
           const kit = members.filter((n) => n.kit).length
-          const cls = `k-${kind}${members.some((n) => fresh.nodes.has(n.id)) ? ' new' : ''}`
+          const waits = members.filter((n) => n.review).length
+          const cls = `k-${kind}${members.some((n) => fresh.nodes.has(n.id)) ? ' new' : ''}${members.some((n) => n.review) ? ' waits' : ''}`
           const more = members.length > 1 ? ` +${members.length - 1}` : ''
           const under =
             members.length > 1 ? `<rect class="under" x="5" y="5" width="170" height="${NODE_H}"/>` : ''
@@ -811,7 +812,7 @@
               170,
               members.map((n) => `${n.id}: ${n.title}`).join('\n'),
               `${members.length} ${kind.toUpperCase()}${members.length > 1 ? 'S' : ''}`,
-              kit ? `${kit} from the kit` : '',
+              waits ? `${waits} needs review` : kit ? `${kit} from the kit` : '',
               clip(newest.title, 26 - more.length) + more,
               under,
             ),

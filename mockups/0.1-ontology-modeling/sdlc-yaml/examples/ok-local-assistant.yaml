@@ -1,3 +1,0 @@
-# The sdlc/.local/sdlc.local.yaml that `sdlc setup` writes. It is one person's, and is not committed.
-assistant:
-  profile: [claude/sonnet]

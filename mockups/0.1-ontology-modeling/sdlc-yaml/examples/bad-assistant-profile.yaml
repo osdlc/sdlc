@@ -1,3 +1,0 @@
-# `assistant.profile` is a list, tried in order. One string is an error.
-assistant:
-  profile: claude

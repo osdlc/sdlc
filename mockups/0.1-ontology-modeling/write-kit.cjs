@@ -1,9 +1,10 @@
 // Writes kit/starter/ from the KIT list in steps.js, in the kit format of sdlc 0.19:
 // a kit.yaml that lists the items, and one record for each with a placeholder id.
+// Also writes skill/sdlc-model/SKILL.md, the skill `sdlc setup` installs for a coding agent.
 // Run: node write-kit.cjs
 const fs = require('fs')
 const path = require('path')
-const { KIT } = require('./steps.js')
+const { KIT, SKILL } = require('./steps.js')
 
 const root = path.join(__dirname, 'kit', 'starter')
 const PLACEHOLDER = { principle: 'P-0000', term: 'TM-0000' }
@@ -47,3 +48,8 @@ for (const item of KIT) {
   fs.writeFileSync(to, front(item) + '\n' + body(item))
 }
 console.log(`wrote: kit/starter/kit.yaml and ${KIT.length} items`)
+
+const skillDir = path.join(__dirname, 'skill', 'sdlc-model')
+fs.mkdirSync(skillDir, { recursive: true })
+fs.writeFileSync(path.join(skillDir, 'SKILL.md'), SKILL)
+console.log('wrote: skill/sdlc-model/SKILL.md')

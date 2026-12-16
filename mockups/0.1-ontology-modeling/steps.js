@@ -101,10 +101,39 @@ const SDLC_YAML = `# yaml-language-server: $schema=https://raw.githubusercontent
 entities: sdlc/entities
 `
 
-const SDLC_LOCAL_YAML = `# Yours alone: nothing under sdlc/.local/ is committed.
-# The model that drafts records for you. It runs through a tool you already have.
-assistant:
-  profile: [claude/sonnet]
+const SKILL_PATH = '.claude/skills/sdlc-model/SKILL.md'
+const SKILL = `---
+name: sdlc-model
+description: Draft records for a product model kept with sdlc (drivers, capabilities, principles, terms, decisions) from what the repo and the user say, and write them as drafts for a person to review. Use when the user asks to model the product, to propose drivers or capabilities, or to record a decision.
+---
+
+# Model a product with sdlc
+
+You propose records, the user picks, and \`sdlc\` checks and writes them. Never edit a file under
+\`sdlc/entities/\` by hand.
+
+## Steps
+
+1. Read the model. Run \`sdlc product list --json\`, then \`sdlc <kind> list --json\` for each kind
+   the request touches. Read \`README.md\` and the code only as far as the request needs.
+2. Read the kind's fields: \`sdlc <kind> create --help\`.
+3. Propose at most five records. Give each a title, one sentence, and its links. Use the project's
+   own words: \`sdlc term list\`. Leave out a record that repeats one in the model.
+4. Ask the user which to keep. Write nothing before they answer.
+5. Write each one they keep:
+   \`sdlc <kind> create "<title>" <one flag per link> --draft --provenance skill:sdlc-model\`.
+   \`--draft\` marks the record as waiting for a person.
+6. If \`sdlc\` refuses a record, fix the field it names and try once more. If it refuses again,
+   show the user the message.
+7. Run \`sdlc validate\`. Report the ids you wrote, and say they wait in \`sdlc review\`.
+
+## Rules
+
+- A driver is a reason the product exists, not a feature. A capability is one thing the product
+  does, said from the side of the person who uses it.
+- Link every capability to its product and to the driver it answers.
+- Do not change a record's state unless asked.
+- Never run \`sdlc review approve\`. Signing off is the user's.
 `
 
 const ROOT_FILE =
@@ -173,8 +202,8 @@ const capPlan = (state) =>
     'Given a start, a distance and a day, Trailhead proposes a route.',
   )
 
-// What the assistant wrote says where it came from, and waits for a person until one signs off.
-const FROM_ASSISTANT = 'provenance: "assistant:claude/sonnet"'
+// What an agent wrote says where it came from, and waits for a person until one signs off.
+const FROM_ASSISTANT = 'provenance: "skill:sdlc-model"'
 const drafted = (waits) => (waits ? ['need_human_review: true', FROM_ASSISTANT] : [FROM_ASSISTANT])
 
 const capOffline = (waits) =>
@@ -311,18 +340,17 @@ const STEPS = [
   },
   {
     title: 'Set up: bring your own model',
-    lede: 'An assistant can draft records for a person to review. It runs on a model you already have, through a tool that is already signed in. sdlc holds no key and picks no model for you.',
+    lede: 'sdlc calls no model and holds no key. Drafting is a skill: a page of instructions that your own coding agent follows, using the sdlc commands. So the model is whichever one your agent runs.',
     term: [
-      ['h', '4 of 4  An assistant, on your own model'],
+      ['h', '4 of 4  Your coding agent'],
       ['d', 'Found on this machine:'],
-      ['o', '  (x) claude   Claude Code, signed in'],
-      ['o', '  ( ) codex    Codex, signed in'],
-      ['o', '  ( ) pi       pi, with a local model: qwen2.5-coder on ollama'],
-      ['o', '  ( ) none     write every record by hand'],
-      ['q', 'Which one drafts for you?', 'claude'],
-      ['q', 'Which model?', 'sonnet'],
+      ['o', '  [x] claude   Claude Code'],
+      ['o', '  [ ] codex    Codex'],
+      ['o', '  [ ] pi       pi, with a local model'],
+      ['q', 'Install the sdlc skill for which?', 'claude'],
       ['b'],
-      ['d', "This choice is yours, not the project's. It goes in sdlc/.local/, which is not committed."],
+      ['d', 'The skill is a file in the repo, so everyone on the project gets it.'],
+      ['d', 'Nothing about this machine is saved.'],
     ],
     files: {},
     focus: 'README.md',
@@ -338,20 +366,17 @@ const STEPS = [
       ['o', '  + sdlc/entities/principles/     3 from the starter kit'],
       ['o', '  + sdlc/entities/terms/          6 from the starter kit'],
       ['o', '  + sdlc/entities/{drivers,capabilities,decisions}/.gitkeep'],
-      ['d', 'and, on this machine only:'],
-      ['o', '  + sdlc/.local/sdlc.local.yaml'],
-      ['o', '  + sdlc/.local/.gitignore        ignores the whole folder, so yours is not touched'],
+      ['o', '  + .claude/skills/sdlc-model/SKILL.md'],
       ['b'],
       ['q', 'Write these files?', 'yes'],
-      ['o', 'wrote: 15 files on branch sdlc/setup, and 2 in sdlc/.local/'],
+      ['o', 'wrote: 16 files on branch sdlc/setup'],
       ['k', 'ok: entities: 0 capabilities, 0 decisions, 0 drivers, 3 principles, 1 products, 6 terms'],
       ['b'],
       ['d', 'Next: say why the product exists.  sdlc driver create'],
     ],
     files: {
       'sdlc/sdlc.yaml': SDLC_YAML,
-      'sdlc/.local/sdlc.local.yaml': SDLC_LOCAL_YAML,
-      'sdlc/.local/.gitignore': '# Nothing in this folder is committed. It is safe to delete.\n*\n',
+      [SKILL_PATH]: SKILL,
       [P + 'entities.corpus-schema.md']: ROOT_FILE,
       [P + 'products/PR-7K2M-trailhead.md']: PRODUCT,
       ...KIT_FILES,
@@ -364,26 +389,23 @@ const STEPS = [
   },
   {
     title: 'sdlc.yaml and its starter spec',
-    lede: 'Two small files, both under <code>sdlc/</code>. <code>sdlc.yaml</code> is the project’s and is committed. <code>.local/sdlc.local.yaml</code> is one person’s and is not. The spec says what each key means, what an unknown key does and what a bad value does. <a href="sdlc-yaml/SPEC.md">Read the spec</a>.',
+    lede: 'One small file, <code>sdlc/sdlc.yaml</code>, committed with the rest. The spec says what each key means, what an unknown key does and what a bad value does. <a href="sdlc-yaml/SPEC.md">Read the spec</a>.',
     term: [
       ['c', 'sdlc config check'],
       ['k', 'ok: sdlc/sdlc.yaml: spec version 0, 1 key set'],
-      ['k', 'ok: sdlc/.local/sdlc.local.yaml: spec version 0, 1 key set'],
       ['b'],
-      ['d', '# a typo in sdlc/sdlc.yaml: "entites: sdlc/entities"'],
+      ['d', '# a typo: "entites: sdlc/entities"'],
       ['c', 'sdlc config check'],
       ['w', 'warning: sdlc/sdlc.yaml: entites: not a key of spec version 0'],
       ['k', 'ok: sdlc/sdlc.yaml: spec version 0, 0 keys set'],
-      ['k', 'ok: sdlc/.local/sdlc.local.yaml: spec version 0, 1 key set'],
       ['b'],
-      ['d', '# a bad value in sdlc/.local/sdlc.local.yaml: "profile: claude"'],
+      ['d', '# a path on one machine: "entities: ~/notes/entities"'],
       ['c', 'sdlc config check'],
-      ['k', 'ok: sdlc/sdlc.yaml: spec version 0, 1 key set'],
-      ['e', 'sdlc/.local/sdlc.local.yaml: assistant.profile: must be a list of references, such as [claude/sonnet]'],
-      ['e', 'sdlc/.local/sdlc.local.yaml: 1 error(s)'],
+      ['e', 'sdlc/sdlc.yaml: entities: must be a path from the project root, inside the project'],
+      ['e', 'sdlc/sdlc.yaml: 1 error(s)'],
     ],
     files: {},
-    focus: 'sdlc/.local/sdlc.local.yaml',
+    focus: 'sdlc/sdlc.yaml',
   },
   {
     title: 'Why: drivers',
@@ -415,21 +437,23 @@ const STEPS = [
   },
   {
     title: 'What: capabilities, one by hand and two drafted',
-    lede: 'The assistant reads the model so far and proposes capabilities for a driver. Each proposal is checked against the kind’s schema before you see it. You pick which to keep. What it writes is marked as waiting for a person.',
+    lede: 'Drafting goes to your own coding agent. <code>sdlc draft</code> starts it with the skill, or you call the skill from inside it. The agent reads the model, proposes, and writes what you keep through the same commands, marked as waiting for a person.',
     term: [
       ['c', 'sdlc capability create "Plan a route" --product PR-7K2M --related DR-H5WT'],
       ['o', 'wrote: capabilities/C-8FJA-plan-a-route.md'],
       ['b'],
-      ['c', 'sdlc capability draft --for DR-3QX9'],
-      ['d', 'assistant: claude/sonnet, through Claude Code on this machine'],
-      ['d', 'read: 1 product, 2 drivers, 1 capability, 3 principles, 6 terms, README.md'],
-      ['o', '3 proposals, each valid against the capability schema'],
+      ['c', 'sdlc draft "capabilities for DR-3QX9"'],
+      ['d', 'harness: claude, found on this machine. skill: sdlc-model'],
+      ['d', 'ran: sdlc driver get DR-3QX9, sdlc capability list, sdlc term list'],
       ['o', '  1  Use a route offline      A saved route, its map and its notes work out of range.'],
       ['o', '  2  Download map tiles       The map around a saved route is stored on the phone.  (part of 1)'],
       ['o', '  3  Share a live position    A contact sees where the hiker is.'],
       ['q', 'Keep which?', '1, 2'],
+      ['d', 'ran: sdlc capability create "Use a route offline" --product PR-7K2M --related DR-3QX9 --draft ...'],
       ['o', 'wrote: capabilities/C-2MRD-use-a-route-offline.md   needs review'],
       ['o', 'wrote: capabilities/C-V6N0-download-map-tiles.md    needs review'],
+      ['b'],
+      ['d', '# the same from inside Claude Code:  /sdlc-model capabilities for DR-3QX9'],
     ],
     files: {
       [P + 'capabilities/C-8FJA-plan-a-route.md']: capPlan('open/planned'),
@@ -457,8 +481,8 @@ const STEPS = [
     term: [
       ['c', 'sdlc review'],
       ['o', '2 records wait for a person'],
-      ['o', '  C-2MRD  Use a route offline    drafted by claude/sonnet'],
-      ['o', '  C-V6N0  Download map tiles     drafted by claude/sonnet'],
+      ['o', '  C-2MRD  Use a route offline    from skill:sdlc-model'],
+      ['o', '  C-V6N0  Download map tiles     from skill:sdlc-model'],
       ['b'],
       ['c', 'sdlc review approve C-2MRD C-V6N0'],
       ['o', 'C-2MRD: need_human_review: true -> removed'],
@@ -517,7 +541,7 @@ const STEPS = [
   },
   {
     title: 'Read it, and move a state',
-    lede: 'Every kind has the same verbs: create, get, list, update and draft. A state the kind does not list is refused.',
+    lede: 'Every kind has the same four verbs: create, get, list and update. A state the kind does not list is refused.',
     term: [
       ['c', 'sdlc capability list'],
       ['o', 'C-2MRD  planned   Use a route offline'],
@@ -589,7 +613,7 @@ const STEPS = [
   },
   {
     title: 'All of 0.1',
-    lede: 'That is the whole release: a model of the product in files the repo owns, started from a kit, drafted with your own model, checked, and open to people, agents and scripts through one set of commands. Not in 0.1: tasks and milestones, the loop that runs them, checks on code, and the desktop app.',
+    lede: 'That is the whole release: a model of the product in files the repo owns, started from a kit, drafted by your own coding agent, checked, and open to people, agents and scripts through one set of commands. Not in 0.1: tasks and milestones, the loop that runs them, checks on code, and the desktop app.',
     term: [
       ['c', 'sdlc --help'],
       ['o', 'sdlc 0.1.0. Model what a product is, in files the repo owns.'],
@@ -601,18 +625,20 @@ const STEPS = [
       ['o', '  principle    a value the project leans on to decide'],
       ['o', '  term         one word of the project, and what it means'],
       ['o', '  decision     a choice, with its reasons'],
+      ['o', '  draft        hand a request to your coding agent, with the sdlc skill'],
+      ['o', '  skill        install the sdlc skill for a coding agent'],
       ['o', '  review       list the records that wait for a person, and sign them off'],
       ['o', '  validate     check every record and every link'],
       ['o', '  config       check sdlc/sdlc.yaml against its spec'],
       ['o', '  mcp          serve the commands to an agent, as MCP tools'],
       ['o', '  serve-api    serve the commands over local HTTP'],
       ['b'],
-      ['d', 'Each kind has create, get, list, update and draft. Every command takes --json.'],
-      ['d', 'setup, draft and review approve run at a terminal only.'],
+      ['d', 'Each kind has create, get, list and update. Every command takes --json.'],
+      ['d', 'setup, draft, skill and review approve run at a terminal only.'],
     ],
     files: {},
     focus: 'sdlc/sdlc.yaml',
   },
 ]
 
-if (typeof module !== 'undefined') module.exports = { STEPS, KIT }
+if (typeof module !== 'undefined') module.exports = { STEPS, KIT, SKILL }

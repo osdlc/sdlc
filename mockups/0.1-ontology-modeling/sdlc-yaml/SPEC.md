@@ -9,10 +9,9 @@
 
 ## Purpose
 
-`sdlc/sdlc.yaml` marks a folder as an sdlc project and holds the tool's settings for it.
-`sdlc/.local/sdlc.local.yaml` holds one person's settings. This version defines the keys `sdlc` 0.1
-reads, and how a tool treats every other key. It is a starter: later versions add keys and take
-none away without a notice period.
+`sdlc/sdlc.yaml` marks a folder as an sdlc project and holds the tool's settings for it. This
+version defines the keys `sdlc` 0.1 reads, and how a tool treats every other key. It is a starter:
+later versions add keys and take none away without a notice period.
 
 The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -27,31 +26,22 @@ fixed: no key moves it.
     sdlc.yaml              the project's settings       committed
     entities/              the entity documents         committed
     .local/                one person's, one machine's  never committed
-      sdlc.local.yaml      that person's settings
-      .gitignore           one rule, `*`
 ```
 
 - Everything under `sdlc/` is committed, except `sdlc/.local/`.
-- Nothing under `sdlc/.local/` is committed. The folder holds a `.gitignore` with the one rule `*`,
-  which hides the whole folder from git, that file included. So `sdlc` never edits the repo's own
-  `.gitignore`.
-- `sdlc/.local/` MUST be safe to delete. It holds what can be asked again or built again, and
-  nothing else. Anything that has to last is committed, or is on the remote.
-- `sdlc` writes nowhere else in the repo, except a file the user asks for by name, such as
-  `.mcp.json`.
+- `sdlc/.local/` is reserved for what is one person's or one machine's. Version 0 writes nothing
+  there, and has no local config file. The layout convention says how the folder ignores itself
+  and that it MUST be safe to delete.
+- `sdlc` writes nowhere else in the repo, except a file the user asks for by name: `.mcp.json`,
+  or the skill of a coding agent, such as `.claude/skills/sdlc-model/SKILL.md`.
 
-## The files
+## The file
 
-| File                          | Whose       | Committed | Holds                                              |
-| ----------------------------- | ----------- | --------- | -------------------------------------------------- |
-| `sdlc/sdlc.yaml`              | The project | Yes       | What every person and agent on the project shares  |
-| `sdlc/.local/sdlc.local.yaml` | One person  | No        | What differs by person, such as the model they use |
-
-- Each is YAML, in UTF-8. Its content MUST be a mapping, or empty. An empty `sdlc/sdlc.yaml` is a
+- `sdlc/sdlc.yaml` is YAML, in UTF-8. Its content MUST be a mapping, or empty. An empty file is a
   valid project with every key at its default.
-- Both files take the same keys. A key set in the local file replaces the value of that top-level
-  key in the project's file, whole. The two values are never merged.
-- Comments and key order carry no meaning. A tool that rewrites a file SHOULD keep both.
+- It is committed, and holds what every person and agent on the project shares. Nothing in it is
+  a fact about one machine.
+- Comments and key order carry no meaning. A tool that rewrites the file SHOULD keep both.
 
 ## Finding the project
 
@@ -68,14 +58,13 @@ fixed: no key moves it.
 
 ## Keys
 
-| Key                 | Type            | Default         | Does                                           |
-| ------------------- | --------------- | --------------- | ---------------------------------------------- |
-| `entities`          | string          | `sdlc/entities` | The folder that holds the entity documents.    |
-| `assistant.profile` | list of strings | unset           | The models that draft records, tried in order. |
+| Key        | Type   | Default         | Does                                        |
+| ---------- | ------ | --------------- | ------------------------------------------- |
+| `entities` | string | `sdlc/entities` | The folder that holds the entity documents. |
 
 ### Paths
 
-A path in these files is a project path, and one set of rules holds for every key that takes one.
+A path in this file is a project path, and one set of rules holds for every key that takes one.
 
 - It is from the project root, with `/` between folders, on every platform.
 - It MUST be relative and MUST stay inside the project: no leading `/`, no drive letter, and no
@@ -92,30 +81,7 @@ A path in these files is a project path, and one set of rules holds for every ke
   `sdlc setup`.
 - The default keeps the entity documents inside `sdlc/`, apart from the documents a repo already
   has under `docs/`.
-- It SHOULD be set in the project's file, since every person on the project reads the same
-  corpus. `sdlc setup` writes it, at the default or not, so the file shows where they are.
-
-### `assistant.profile`
-
-The assistant is the part of `sdlc` that asks a model to draft records, which a person then
-reviews. The model is the person's own: `sdlc` reaches it through a coding-agent tool that is
-installed and signed in on their machine.
-
-- The value is a list of references, tried in order. The first whose tool is installed and usable
-  is the one that runs.
-- A reference is `tool` or `tool/model`: `claude`, `claude/sonnet`, `codex/gpt-5`. The tool is one
-  `@osdlc/agent-call` has an adapter for. The model is a name that tool knows; with none, the tool's
-  own default runs.
-- Unset means there is no assistant. A command that needs one MUST exit with code 1 and say how to
-  set it. It MUST NOT pick a model for the person.
-- `sdlc` MUST NOT read, hold or ask for an API key. The tool it calls owns its sign-in.
-- It SHOULD be set in the local file, since the tools on a machine differ by person. A project MAY
-  set it in its own file as a default for a team that shares one tool.
-- A reference whose tool is unknown, or whose model the tool is known not to have, is an error
-  that names the nearest valid one. A model the tool may have, and `sdlc` does not know, is a
-  warning.
-- This is the reference form of `sdlc` 0.19, without its effort levels, context sizes, wildcards
-  and named `profiles:` entries. Those are a later version's.
+- `sdlc setup` writes it, at the default or not, so the file shows where the documents are.
 
 ## The corpus root file
 
@@ -153,8 +119,8 @@ A value that breaks a rule of a key this version defines is an error. The tool M
 
 ## Checking the files
 
-`sdlc config check` checks the project's file, and the local file when there is one, against this
-spec. It prints a result for each, and names each by its path from the project root.
+`sdlc config check` checks the file against this spec, and names it by its path from the project
+root.
 
 | Result                     | Output                                                                    | Exit |
 | -------------------------- | ------------------------------------------------------------------------- | ---- |
@@ -176,43 +142,35 @@ entities: sdlc/entities
 The files in [examples/](examples/) are the test cases. A name that starts with `ok` MUST pass, one
 that starts with `warn` MUST pass with one warning, and one that starts with `bad` MUST fail.
 
-| File                                                                  | Shows                                                      |
-| --------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [ok-setup.yaml](examples/ok-setup.yaml)                               | The `sdlc/sdlc.yaml` that `sdlc setup` writes              |
-| [ok-local-assistant.yaml](examples/ok-local-assistant.yaml)           | The `sdlc/.local/sdlc.local.yaml` it writes                |
-| [ok-empty.yaml](examples/ok-empty.yaml)                               | An empty file: the entity documents are in `sdlc/entities` |
-| [ok-reserved-keys.yaml](examples/ok-reserved-keys.yaml)               | A file with keys reserved for later versions               |
-| [ok-entities-moved.yaml](examples/ok-entities-moved.yaml)             | `entities` set to a folder outside `sdlc/`                 |
-| [warn-unknown-key.yaml](examples/warn-unknown-key.yaml)               | A typo in a key                                            |
-| [bad-absolute.yaml](examples/bad-absolute.yaml)                       | `entities` as an absolute path                             |
-| [bad-machine-path.yaml](examples/bad-machine-path.yaml)               | `entities` under `~`                                       |
-| [bad-leaves-project.yaml](examples/bad-leaves-project.yaml)           | `entities` with a `..` component                           |
-| [bad-type.yaml](examples/bad-type.yaml)                               | `entities` as a list                                       |
-| [bad-assistant-profile.yaml](examples/bad-assistant-profile.yaml)     | `assistant.profile` as one string                          |
-| [bad-assistant-reference.yaml](examples/bad-assistant-reference.yaml) | A reference that is not `tool/model`                       |
-
-The schema checks the shape of a reference. Whether its tool and model exist is the tool's check,
-against what is installed, and no example file covers it.
+| File                                                        | Shows                                                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------- |
+| [ok-setup.yaml](examples/ok-setup.yaml)                     | The `sdlc/sdlc.yaml` that `sdlc setup` writes              |
+| [ok-empty.yaml](examples/ok-empty.yaml)                     | An empty file: the entity documents are in `sdlc/entities` |
+| [ok-reserved-keys.yaml](examples/ok-reserved-keys.yaml)     | A file with keys reserved for later versions               |
+| [ok-entities-moved.yaml](examples/ok-entities-moved.yaml)   | `entities` set to a folder outside `sdlc/`                 |
+| [warn-unknown-key.yaml](examples/warn-unknown-key.yaml)     | A typo in a key                                            |
+| [bad-absolute.yaml](examples/bad-absolute.yaml)             | `entities` as an absolute path                             |
+| [bad-machine-path.yaml](examples/bad-machine-path.yaml)     | `entities` under `~`                                       |
+| [bad-leaves-project.yaml](examples/bad-leaves-project.yaml) | `entities` with a `..` component                           |
+| [bad-type.yaml](examples/bad-type.yaml)                     | `entities` as a list                                       |
 
 ## Not in version 0
 
-- A file for the whole machine. `sdlc` 0.19 layers one under the other two.
+- A local config file, and a file for the whole machine. `sdlc` 0.19 layers both over the
+  project's file.
+- A key that names a model. `sdlc` calls no model in version 0: drafting is a skill that the
+  user's own coding agent runs.
 - A key that takes a machine path, such as where other repos are on disk.
-- Anything `sdlc` writes as it runs. Version 0 puts one file in `sdlc/.local/`, the person's
-  settings.
+- Anything `sdlc` writes as it runs.
 - More than one corpus in a project.
-- Named `profiles:`, and which model does which kind of work.
-- A model reached by an address and a key, with no coding-agent tool between.
 - Every key of the later stages: workflows, the loop, checks, pull requests, harnesses.
 
 ## Open questions
 
-| #   | Question                                                                                                                     | Recommendation                                                                                   |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1   | Does a file state its spec version?                                                                                          | No key. The schema's `$id` carries it, and the tool knows which it reads.                        |
-| 2   | `sdlc` 0.19 names a model with `profile:` under each feature. Is `assistant.profile` the same shape?                         | Yes, read the same way as `verify.profile`, so the key does not change when the rest comes over. |
-| 3   | Is a coding-agent tool the only way to reach a model?                                                                        | In 0.1, yes. It needs no key handling. A direct address is a later version's call.               |
-| 4   | Does 0.1 read `mcp.deny`, a reserved key that hides a command from agents?                                                   | Not yet. It stays reserved until someone needs it.                                               |
-| 5   | The machine file becomes `<config-home>/sdlc/sdlc.yaml` when it comes over. Does `@osdlc/config-layers` let the name change? | Not checked.                                                                                     |
-| 6   | Does setup make a folder for each chosen kind, with a `.gitkeep`, or does the first `create` make it?                        | Setup makes them. Both work with corpus-schema 0.9.0.                                            |
-| 7   | A later version may hold several corpora. Does `entities` become a list?                                                     | No. A list would be a new key, and `entities` stays the one-folder form.                         |
+| #   | Question                                                                                                                     | Recommendation                                                            |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | Does a file state its spec version?                                                                                          | No key. The schema's `$id` carries it, and the tool knows which it reads. |
+| 2   | Does 0.1 read `mcp.deny`, a reserved key that hides a command from agents?                                                   | Not yet. It stays reserved until someone needs it.                        |
+| 3   | The machine file becomes `<config-home>/sdlc/sdlc.yaml` when it comes over. Does `@osdlc/config-layers` let the name change? | Not checked.                                                              |
+| 4   | Does setup make a folder for each chosen kind, with a `.gitkeep`, or does the first `create` make it?                        | Setup makes them. Both work with corpus-schema 0.9.0.                     |
+| 5   | A later version may hold several corpora. Does `entities` become a list?                                                     | No. A list would be a new key, and `entities` stays the one-folder form.  |

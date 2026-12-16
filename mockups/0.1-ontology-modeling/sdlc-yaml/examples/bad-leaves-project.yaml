@@ -1,2 +1,2 @@
 # corpus must stay inside the project.
-corpus: ../shared/planning
+corpus: ../shared/entities

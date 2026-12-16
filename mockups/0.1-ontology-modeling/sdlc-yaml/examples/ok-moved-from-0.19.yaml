@@ -1,0 +1,6 @@
+# A project of sdlc 0.19, read by 0.1. Its documents stay where 0.19 fixed them, so it names the folder.
+corpus: docs/planning
+lease_authority: origin
+hooks:
+  pre-commit:
+    - run: sdlc markdown check

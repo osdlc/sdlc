@@ -1,4 +1,4 @@
 # corpus is one folder. Several corpora are not in version 0.
 corpus:
-  - docs/planning
+  - sdlc/entities
   - docs/research

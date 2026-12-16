@@ -12,7 +12,7 @@
     "corpus": {
       "description": "The folder that holds the project's corpus root file, as a path from the project root.",
       "type": "string",
-      "default": "docs/planning",
+      "default": "sdlc/entities",
       "minLength": 1,
       "allOf": [
         {

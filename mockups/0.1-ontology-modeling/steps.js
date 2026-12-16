@@ -14,7 +14,7 @@
 
 const FM = (fields) => '---\n' + fields.join('\n') + '\n---\n'
 const record = (fields, title, text) => FM(fields) + '\n# ' + title + '\n\n' + text + '\n'
-const P = 'docs/planning/'
+const P = 'sdlc/entities/'
 
 // ---- The starter kit ------------------------------------------------------------------------
 // What `sdlc setup` copies into a new corpus. The principles and three of the terms are from the
@@ -98,7 +98,7 @@ const KIT_NODES = KIT.map((item) => ({
 
 const SDLC_YAML = `# yaml-language-server: $schema=https://raw.githubusercontent.com/osdlc/sdlc/main/schema/sdlc.schema.json
 # Marks this folder as an sdlc project. The keys are in the sdlc.yaml spec, version 0.
-corpus: docs/planning
+corpus: sdlc/entities
 `
 
 const SDLC_LOCAL_YAML = `# Yours alone: this file is not committed.
@@ -115,7 +115,7 @@ const ROOT_FILE =
     '  sdlc: "@osdlc/corpus-profile-sdlc"',
     'uses: [sdlc/products, sdlc/drivers, sdlc/capabilities, sdlc/principles, sdlc/terms, sdlc/decisions]',
   ]) +
-  '\n# Planning\n\nWhat Trailhead is, who it is for and what was decided. The kinds come from the sdlc profile.\n'
+  '\n# Entities\n\nWhat Trailhead is, who it is for and what was decided. The kinds come from the sdlc profile.\n'
 
 const PRODUCT = record(
   [
@@ -259,13 +259,13 @@ const STEPS = [
   },
   {
     title: 'Set up: connect your project',
-    lede: 'The wizard is the one sdlc has today, cut to the four sections that 0.1 needs. The first says where the documents live. The questions about the product are new.',
+    lede: 'The wizard is the one sdlc has today, cut to the four sections that 0.1 needs. The first says where the entity documents live: a folder of their own, apart from the docs the repo already has. The questions about the product are new.',
     term: [
       ['c', 'sdlc setup'],
       ['d', 'sdlc 0.1.0. Set up a project in ~/work/trailhead'],
       ['b'],
       ['h', '1 of 4  Connect your project'],
-      ['q', 'Where do the documents live?', 'docs/planning'],
+      ['q', 'Where do the entity documents live?', 'sdlc/entities'],
       ['q', 'What is the product called?', 'Trailhead'],
       ['q', 'Say what it is in one line.', 'An app that plans a day hike from a place, a distance and the weather.'],
     ],
@@ -318,18 +318,18 @@ const STEPS = [
     term: [
       ['d', 'This will write, on a new branch sdlc/setup:'],
       ['o', '  + sdlc.yaml'],
-      ['o', '  + docs/planning/planning.corpus-schema.md'],
-      ['o', '  + docs/planning/products/PR-7K2M-trailhead.md'],
-      ['o', '  + docs/planning/principles/     3 from the starter kit'],
-      ['o', '  + docs/planning/terms/          6 from the starter kit'],
-      ['o', '  + docs/planning/{drivers,capabilities,decisions}/.gitkeep'],
+      ['o', '  + sdlc/entities/entities.corpus-schema.md'],
+      ['o', '  + sdlc/entities/products/PR-7K2M-trailhead.md'],
+      ['o', '  + sdlc/entities/principles/     3 from the starter kit'],
+      ['o', '  + sdlc/entities/terms/          6 from the starter kit'],
+      ['o', '  + sdlc/entities/{drivers,capabilities,decisions}/.gitkeep'],
       ['o', '  ~ .gitignore                    one line more: sdlc.local.yaml'],
       ['d', 'and, on this machine only:'],
       ['o', '  + sdlc.local.yaml'],
       ['b'],
       ['q', 'Write these files?', 'yes'],
       ['o', 'wrote: 16 files on branch sdlc/setup, and sdlc.local.yaml'],
-      ['k', 'ok: planning: 0 capabilities, 0 decisions, 0 drivers, 3 principles, 1 products, 6 terms'],
+      ['k', 'ok: entities: 0 capabilities, 0 decisions, 0 drivers, 3 principles, 1 products, 6 terms'],
       ['b'],
       ['d', 'Next: say why the product exists.  sdlc driver create'],
     ],
@@ -337,7 +337,7 @@ const STEPS = [
       '.gitignore': 'node_modules/\nsdlc.local.yaml\n',
       'sdlc.yaml': SDLC_YAML,
       'sdlc.local.yaml': SDLC_LOCAL_YAML,
-      [P + 'planning.corpus-schema.md']: ROOT_FILE,
+      [P + 'entities.corpus-schema.md']: ROOT_FILE,
       [P + 'products/PR-7K2M-trailhead.md']: PRODUCT,
       ...KIT_FILES,
       [P + 'drivers/.gitkeep']: '',
@@ -355,7 +355,7 @@ const STEPS = [
       ['k', 'ok: sdlc.yaml: spec version 0, 1 key set'],
       ['k', 'ok: sdlc.local.yaml: spec version 0, 1 key set'],
       ['b'],
-      ['d', '# a typo in sdlc.yaml: "corpse: docs/planning"'],
+      ['d', '# a typo in sdlc.yaml: "corpse: sdlc/entities"'],
       ['c', 'sdlc config check'],
       ['w', 'warning: sdlc.yaml: corpse: not a key of spec version 0'],
       ['k', 'ok: sdlc.yaml: spec version 0, 0 keys set'],
@@ -492,11 +492,11 @@ const STEPS = [
       ['d', '# someone typed the wrong product id in a capability'],
       ['c', 'sdlc validate'],
       ['e', 'capabilities/C-2MRD-use-a-route-offline.md: product: "PR-7K2N" is not the id of a record of type sdlc/products'],
-      ['e', 'planning: 1 error(s)'],
+      ['e', 'entities: 1 error(s)'],
       ['b'],
       ['d', '# fixed'],
       ['c', 'sdlc validate'],
-      ['k', 'ok: planning: 3 capabilities, 1 decisions, 2 drivers, 4 principles, 1 products, 7 terms'],
+      ['k', 'ok: entities: 3 capabilities, 1 decisions, 2 drivers, 4 principles, 1 products, 7 terms'],
     ],
     files: {},
     focus: P + 'capabilities/C-2MRD-use-a-route-offline.md',

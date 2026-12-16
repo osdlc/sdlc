@@ -1,2 +1,3 @@
-# A typo: the key is `corpus`. The file passes, with one warning that names `corpse`.
-corpse: sdlc/entities
+# A typo: the key is `entities`. The file passes, with one warning that names `entites`.
+root: sdlc
+entites: sdlc/entities

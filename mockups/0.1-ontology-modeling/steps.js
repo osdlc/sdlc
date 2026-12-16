@@ -98,7 +98,8 @@ const KIT_NODES = KIT.map((item) => ({
 
 const SDLC_YAML = `# yaml-language-server: $schema=https://raw.githubusercontent.com/osdlc/sdlc/main/schema/sdlc.schema.json
 # Marks this folder as an sdlc project. The keys are in the sdlc.yaml spec, version 0.
-corpus: sdlc/entities
+root: sdlc
+entities: sdlc/entities
 `
 
 const SDLC_LOCAL_YAML = `# Yours alone: this file is not committed.
@@ -259,13 +260,14 @@ const STEPS = [
   },
   {
     title: 'Set up: connect your project',
-    lede: 'The wizard is the one sdlc has today, cut to the four sections that 0.1 needs. The first says where the entity documents live: a folder of their own, apart from the docs the repo already has. The questions about the product are new.',
+    lede: 'The wizard is the one sdlc has today, cut to the four sections that 0.1 needs. The first says where things go. By default sdlc has a root folder of its own, <code>sdlc/</code>, and the entity documents sit in <code>sdlc/entities</code>, apart from the docs the repo already has. The questions about the product are new.',
     term: [
       ['c', 'sdlc setup'],
       ['d', 'sdlc 0.1.0. Set up a project in ~/work/trailhead'],
       ['b'],
       ['h', '1 of 4  Connect your project'],
-      ['q', 'Where do the entity documents live?', 'sdlc/entities'],
+      ['d', 'sdlc keeps its files in sdlc/, and the entity documents in sdlc/entities.'],
+      ['q', 'Keep these defaults?', 'yes'],
       ['q', 'What is the product called?', 'Trailhead'],
       ['q', 'Say what it is in one line.', 'An app that plans a day hike from a place, a distance and the weather.'],
     ],
@@ -352,18 +354,18 @@ const STEPS = [
     lede: 'Two small files. <code>sdlc.yaml</code> is the project’s and is committed. <code>sdlc.local.yaml</code> is one person’s and is not. The spec says what each key means, what an unknown key does and what a bad value does. <a href="sdlc-yaml/SPEC.md">Read the spec</a>.',
     term: [
       ['c', 'sdlc config check'],
-      ['k', 'ok: sdlc.yaml: spec version 0, 1 key set'],
+      ['k', 'ok: sdlc.yaml: spec version 0, 2 keys set'],
       ['k', 'ok: sdlc.local.yaml: spec version 0, 1 key set'],
       ['b'],
-      ['d', '# a typo in sdlc.yaml: "corpse: sdlc/entities"'],
+      ['d', '# a typo in sdlc.yaml: "entites: sdlc/entities"'],
       ['c', 'sdlc config check'],
-      ['w', 'warning: sdlc.yaml: corpse: not a key of spec version 0'],
-      ['k', 'ok: sdlc.yaml: spec version 0, 0 keys set'],
+      ['w', 'warning: sdlc.yaml: entites: not a key of spec version 0'],
+      ['k', 'ok: sdlc.yaml: spec version 0, 1 key set'],
       ['k', 'ok: sdlc.local.yaml: spec version 0, 1 key set'],
       ['b'],
       ['d', '# a bad value in sdlc.local.yaml: "profile: claude"'],
       ['c', 'sdlc config check'],
-      ['k', 'ok: sdlc.yaml: spec version 0, 1 key set'],
+      ['k', 'ok: sdlc.yaml: spec version 0, 2 keys set'],
       ['e', 'sdlc.local.yaml: assistant.profile: must be a list of references, such as [claude/sonnet]'],
       ['e', 'sdlc.local.yaml: 1 error(s)'],
     ],

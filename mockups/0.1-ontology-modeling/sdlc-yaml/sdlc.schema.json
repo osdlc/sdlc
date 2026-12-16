@@ -9,31 +9,14 @@
     "null"
   ],
   "properties": {
-    "corpus": {
-      "description": "The folder that holds the project's corpus root file, as a path from the project root.",
-      "type": "string",
-      "default": "sdlc/entities",
-      "minLength": 1,
-      "allOf": [
-        {
-          "not": {
-            "pattern": "^(/|[A-Za-z]:|\\\\)"
-          },
-          "description": "relative: no leading slash, drive letter or backslash"
-        },
-        {
-          "not": {
-            "pattern": "(^|/)\\.\\.(/|$)"
-          },
-          "description": "inside the project: no `..` component"
-        },
-        {
-          "not": {
-            "pattern": "\\\\"
-          },
-          "description": "`/` between folders"
-        }
-      ]
+    "root": {
+      "description": "The folder that holds what sdlc keeps in the repo.",
+      "$ref": "#/$defs/path",
+      "default": "sdlc"
+    },
+    "entities": {
+      "description": "The folder that holds the entity documents: the project's corpus root file and its records. Unset, it is the folder `entities` under `root`.",
+      "$ref": "#/$defs/path"
     },
     "assistant": {
       "description": "The assistant: the part of sdlc that asks a model to draft records. It SHOULD be set in sdlc.local.yaml.",
@@ -154,5 +137,32 @@
       "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "$defs": {
+    "path": {
+      "description": "A path from the project root: relative, inside the project, with `/` between folders.",
+      "type": "string",
+      "minLength": 1,
+      "allOf": [
+        {
+          "not": {
+            "pattern": "^(/|[A-Za-z]:|\\\\)"
+          },
+          "description": "relative: no leading slash, drive letter or backslash"
+        },
+        {
+          "not": {
+            "pattern": "(^|/)\\.\\.(/|$)"
+          },
+          "description": "inside the project: no `..` component"
+        },
+        {
+          "not": {
+            "pattern": "\\\\"
+          },
+          "description": "`/` between folders"
+        }
+      ]
+    }
+  }
 }

@@ -73,7 +73,7 @@ and each is replaced, not moved.
 | ---------------------------------------------------- | ------------------------------------- |
 | The op registry                                      | The `@osdlc/cli-tool` command tree    |
 | Writing records and minting ids through `lib/model/` | `newRecord` of `@osdlc/corpus-schema` |
-| The 34 config sections of `sdlc.yaml`                | The starter spec: two keys            |
+| The 34 config sections of `sdlc.yaml`                | The starter spec: three keys          |
 
 ## The assistant
 
@@ -117,33 +117,34 @@ agent asking `sdlc`.
 Each of these is a call for the owner. The design in `docs/first-release.md` says the same for
 some; where they differ, this mockup is the later one.
 
-| #   | Proposal                                                                                                                      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The version is 0.1.0, not 0.19.0. The tool starts its own numbers in this repo.                                               |
-| 2   | Every kind has five verbs: `create`, `get`, `list`, `update`, `draft`. `create` takes one flag for each link.                 |
-| 3   | `sdlc setup` is the wizard of 0.19, cut to four sections. It shows the files and writes on a branch, `sdlc/setup`.            |
-| 4   | Setup asks what the product is, and writes the product record. No step of 0.19 does.                                          |
-| 5   | A new kit, `starter`: 3 principles and 6 terms. It is on by default.                                                          |
-| 6   | The entity documents live in `sdlc/entities` by default, apart from the docs a repo already has. Setup always writes the key. |
-| 7   | Each kind folder gets a `.gitkeep`, since a kind counts only when its folder exists.                                          |
-| 8   | `sdlc.yaml` names the corpus folder. The corpus root file names the kinds. Neither file repeats the other.                    |
-| 9   | An unknown key in a config file is a warning. A bad value is an error. A key of `sdlc` 0.19 passes in silence.                |
-| 10  | 0.1 has an assistant, on the user's own model, reached through a tool that is installed and signed in.                        |
-| 11  | The model is set by `assistant.profile` in `sdlc.local.yaml`: one person's file, not committed.                               |
-| 12  | A drafted record waits for a person. `sdlc review` lists what waits, and `update --reviewed` clears it.                       |
-| 13  | `sdlc mcp register` writes `.mcp.json` with `--read-only`.                                                                    |
+| #   | Proposal                                                                                                                                                          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The version is 0.1.0, not 0.19.0. The tool starts its own numbers in this repo.                                                                                   |
+| 2   | Every kind has five verbs: `create`, `get`, `list`, `update`, `draft`. `create` takes one flag for each link.                                                     |
+| 3   | `sdlc setup` is the wizard of 0.19, cut to four sections. It shows the files and writes on a branch, `sdlc/setup`.                                                |
+| 4   | Setup asks what the product is, and writes the product record. No step of 0.19 does.                                                                              |
+| 5   | A new kit, `starter`: 3 principles and 6 terms. It is on by default.                                                                                              |
+| 6   | `sdlc` has a root folder of its own in the repo, `sdlc/` by default, and the entity documents sit in `sdlc/entities`. Two keys, `root` and `entities`, move them. |
+| 7   | Each kind folder gets a `.gitkeep`, since a kind counts only when its folder exists.                                                                              |
+| 8   | `sdlc.yaml` names the folders. The corpus root file names the kinds. Neither file repeats the other.                                                              |
+| 9   | An unknown key in a config file is a warning. A bad value is an error. A key of `sdlc` 0.19 passes in silence.                                                    |
+| 10  | 0.1 has an assistant, on the user's own model, reached through a tool that is installed and signed in.                                                            |
+| 11  | The model is set by `assistant.profile` in `sdlc.local.yaml`: one person's file, not committed.                                                                   |
+| 12  | A drafted record waits for a person. `sdlc review` lists what waits, and `update --reviewed` clears it.                                                           |
+| 13  | `sdlc mcp register` writes `.mcp.json` with `--read-only`.                                                                                                        |
 
 ## What it found
 
-| #   | Finding                                                                                                                        | Effect                                                                                                                                                                      |
-| --- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The profile has no typed link from a capability to the driver it answers. The mockup uses `related`, a list of plain links.    | The step from why to what is the centre of the model, and nothing checks that the link names a driver. It may need a field of its own.                                      |
-| 2   | The profile makes `related` hold a bare id, `[[DR-3QX9]]`, and corpus-schema warns on a bare id in a field with no `x-ref`.    | A capability with a `related` link cannot be written without a warning, and fails under `--strict`. The profile or the validator has to change.                             |
-| 3   | `sdlc` 0.19 has no `corpus` key: the folder is fixed as `docs/planning`. 0.1 defaults to `sdlc/entities`.                      | 0.19 does not see the documents of a project set up by 0.1, and a 0.19 project has to set `corpus: docs/planning` for 0.1. 0.19 needs the key before one repo can use both. |
-| 4   | Two kit items of 0.19, a principle and a term, were given an id and nothing else. Both validate against the published profile. | Kit content moves over as it is.                                                                                                                                            |
-| 5   | The `base` kit of 0.19 holds 5 standards among its 13 items, and `sdlc-terms` defines milestone, standard and task.            | Neither kit fits six kinds. 0.1 needs a kit of its own, or `base` without its standards.                                                                                    |
-| 6   | When a principle has tags, exactly one must be a category the profile lists, such as `principle/project`.                      | A kit principle carries its category, and the kit tag sits beside it.                                                                                                       |
-| 7   | `sdlc` 0.19 names a model with a `profile:` key under each feature, and layers a local file over the project's.                | `assistant.profile` in `sdlc.local.yaml` is the same shape, so the two tools can agree on it.                                                                               |
+| #   | Finding                                                                                                                                  | Effect                                                                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The profile has no typed link from a capability to the driver it answers. The mockup uses `related`, a list of plain links.              | The step from why to what is the centre of the model, and nothing checks that the link names a driver. It may need a field of its own.                                        |
+| 2   | The profile makes `related` hold a bare id, `[[DR-3QX9]]`, and corpus-schema warns on a bare id in a field with no `x-ref`.              | A capability with a `related` link cannot be written without a warning, and fails under `--strict`. The profile or the validator has to change.                               |
+| 3   | `sdlc` 0.19 has no `entities` key: the folder is fixed as `docs/planning`. 0.1 defaults to `sdlc/entities`.                              | 0.19 does not see the documents of a project set up by 0.1, and a 0.19 project has to set `entities: docs/planning` for 0.1. 0.19 needs the key before one repo can use both. |
+| 4   | `sdlc` 0.19 already keeps one folder under `sdlc/`: its checks, in `sdlc/quality`. Its run-time state is in `.sdlc/`, which git ignores. | `sdlc/` as the root fits what is there. A repo then has `sdlc/` and `.sdlc/` side by side, which is easy to mix up.                                                           |
+| 5   | Two kit items of 0.19, a principle and a term, were given an id and nothing else. Both validate against the published profile.           | Kit content moves over as it is.                                                                                                                                              |
+| 6   | The `base` kit of 0.19 holds 5 standards among its 13 items, and `sdlc-terms` defines milestone, standard and task.                      | Neither kit fits six kinds. 0.1 needs a kit of its own, or `base` without its standards.                                                                                      |
+| 7   | When a principle has tags, exactly one must be a category the profile lists, such as `principle/project`.                                | A kit principle carries its category, and the kit tag sits beside it.                                                                                                         |
+| 8   | `sdlc` 0.19 names a model with a `profile:` key under each feature, and layers a local file over the project's.                          | `assistant.profile` in `sdlc.local.yaml` is the same shape, so the two tools can agree on it.                                                                                 |
 
 ## What it fakes
 

@@ -1,2 +1,2 @@
-# corpus must be a path from the project root.
-corpus: /tmp/elsewhere
+# entities must be a path from the project root.
+entities: /tmp/elsewhere

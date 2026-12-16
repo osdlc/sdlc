@@ -1,2 +1,2 @@
-# corpus must stay inside the project.
-corpus: ../shared/entities
+# root must stay inside the project.
+root: ../shared/sdlc

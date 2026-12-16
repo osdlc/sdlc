@@ -1,4 +1,4 @@
-# corpus is one folder. Several corpora are not in version 0.
-corpus:
+# entities is one folder. Several corpora are not in version 0.
+entities:
   - sdlc/entities
   - docs/research

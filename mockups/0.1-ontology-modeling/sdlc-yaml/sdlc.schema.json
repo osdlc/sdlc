@@ -31,106 +31,106 @@
       "additionalProperties": true
     },
     "workflows": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "profiles": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "routing": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "router": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "orchestrator": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "pr_check": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "local_ci": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "pr_update": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "tracker": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "code_host": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "task": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "backlog": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "lease_authority": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "docs_site": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "paths": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "repos": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "checkout": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "host": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "log": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "pr_review": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "verify": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "quality": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "lib": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "chain": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "hooks": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "harness": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "notify": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "mcp": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "knowledge": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "issues": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "usage": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "schedules": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "runner": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     },
     "customs": {
-      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
     }
   },
   "additionalProperties": true,

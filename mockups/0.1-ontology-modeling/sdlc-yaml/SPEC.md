@@ -63,10 +63,8 @@ fixed: no key moves it.
 - `--project-root <path>` names the root and skips the search.
 - A second `sdlc/sdlc.yaml` below the root starts a project of its own. Version 0 says no more
   about nested projects.
-- `sdlc` 0.19 keeps the file at the project root, as `sdlc.yaml`, with `sdlc.local.yaml` beside
-  it. A folder that holds that file and no `sdlc/sdlc.yaml` is a 0.19 project, and a tool reads
-  its two files from there. Where both exist, `sdlc/sdlc.yaml` is read and a warning names the
-  other.
+- `sdlc.yaml` at the project root, where `sdlc` 0.19 kept it, is not read. There is no fallback
+  to the old layout.
 
 ## Keys
 
@@ -96,9 +94,6 @@ A path in these files is a project path, and one set of rules holds for every ke
   has under `docs/`.
 - It SHOULD be set in the project's file, since every person on the project reads the same
   corpus. `sdlc setup` writes it, at the default or not, so the file shows where they are.
-- `sdlc` 0.19 fixed this folder as `docs/planning`. A project that comes from 0.19 keeps its
-  documents there by setting `entities: docs/planning`. When the key is unset, the default folder
-  is missing and `docs/planning` holds a corpus root file, the error SHOULD say to set that.
 
 ### `assistant.profile`
 
@@ -140,14 +135,14 @@ installed and signed in on their machine.
 
 A file may hold keys this version does not define. There are two cases.
 
-| Case                 | Example                 | A tool MUST                                           |
-| -------------------- | ----------------------- | ----------------------------------------------------- |
-| A key of a later one | `orchestrator`, `hooks` | Accept it, not read it, and say nothing               |
-| Any other key        | `entites`               | Accept it, not read it, and warn once, naming the key |
+| Case           | Example                 | A tool MUST                                           |
+| -------------- | ----------------------- | ----------------------------------------------------- |
+| A reserved key | `orchestrator`, `hooks` | Accept it, not read it, and say nothing               |
+| Any other key  | `entites`               | Accept it, not read it, and warn once, naming the key |
 
-The keys of the first case are the top-level keys of `sdlc` 0.19, the version this tool is being
-moved out of. They are listed in the schema with no rule on their value. So a file written for 0.19
-passes, and a typo is still caught.
+The reserved keys are the names later versions will use: the top-level keys of `sdlc` 0.19, whose
+features come over in steps. They are listed in the schema with no rule on their value. So a
+project's file can already hold the settings of a later stage, and a typo is still caught.
 
 An unknown key is a warning and never an error. A newer `sdlc` may have written it.
 
@@ -186,8 +181,8 @@ that starts with `warn` MUST pass with one warning, and one that starts with `ba
 | [ok-setup.yaml](examples/ok-setup.yaml)                               | The `sdlc/sdlc.yaml` that `sdlc setup` writes              |
 | [ok-local-assistant.yaml](examples/ok-local-assistant.yaml)           | The `sdlc/.local/sdlc.local.yaml` it writes                |
 | [ok-empty.yaml](examples/ok-empty.yaml)                               | An empty file: the entity documents are in `sdlc/entities` |
-| [ok-from-0.19.yaml](examples/ok-from-0.19.yaml)                       | A file with keys of `sdlc` 0.19                            |
-| [ok-moved-from-0.19.yaml](examples/ok-moved-from-0.19.yaml)           | A 0.19 project that keeps `docs/planning`                  |
+| [ok-reserved-keys.yaml](examples/ok-reserved-keys.yaml)               | A file with keys reserved for later versions               |
+| [ok-entities-moved.yaml](examples/ok-entities-moved.yaml)             | `entities` set to a folder outside `sdlc/`                 |
 | [warn-unknown-key.yaml](examples/warn-unknown-key.yaml)               | A typo in a key                                            |
 | [bad-absolute.yaml](examples/bad-absolute.yaml)                       | `entities` as an absolute path                             |
 | [bad-machine-path.yaml](examples/bad-machine-path.yaml)               | `entities` under `~`                                       |
@@ -212,14 +207,12 @@ against what is installed, and no example file covers it.
 
 ## Open questions
 
-| #   | Question                                                                                     | Recommendation                                                                                                                                             |
-| --- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Does a file state its spec version?                                                          | No key. The schema's `$id` carries it, and the tool knows which it reads.                                                                                  |
-| 2   | `sdlc` 0.19 has no `entities` key and fixes the folder as `docs/planning`. Does it gain one? | Yes. Its default stays `docs/planning` until it moves. A project names the folder, so both tools agree on one file.                                        |
-| 3   | `sdlc` 0.19 has no `assistant` key. It names a model with `profile:` under each feature.     | Keep that shape: `assistant.profile` here, read the same way as `verify.profile`.                                                                          |
-| 4   | Is a coding-agent tool the only way to reach a model?                                        | In 0.1, yes. It needs no key handling. A direct address is a later version's call.                                                                         |
-| 5   | Does 0.1 read `mcp.deny`, a 0.19 key that hides a command from agents?                       | Not yet. It is a later key until someone needs it.                                                                                                         |
-| 6   | Is the local file named `sdlc.local.yaml`, though the folder already says `.local`?          | Yes. The name is the one 0.19 uses, and a file finder tells it from `sdlc.yaml` at a glance.                                                               |
-| 7   | Does 0.1 read a 0.19 project's `sdlc.yaml` from the project root?                            | Yes, as "Finding the project" says, so `sksizer/dev` can use both tools before it moves the file.                                                          |
-| 8   | The machine file of 0.19 is `<config-home>/sdlc/config.yaml`. Does it become `sdlc.yaml`?    | Yes, when it comes over, so the file has one name everywhere. `@osdlc/config-layers` sets the name today; whether it can be changed there was not checked. |
-| 9   | A later version may hold several corpora. Does `entities` become a list?                     | No. A list would be a new key, and `entities` stays the one-folder form.                                                                                   |
+| #   | Question                                                                                                                     | Recommendation                                                                                   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | Does a file state its spec version?                                                                                          | No key. The schema's `$id` carries it, and the tool knows which it reads.                        |
+| 2   | `sdlc` 0.19 names a model with `profile:` under each feature. Is `assistant.profile` the same shape?                         | Yes, read the same way as `verify.profile`, so the key does not change when the rest comes over. |
+| 3   | Is a coding-agent tool the only way to reach a model?                                                                        | In 0.1, yes. It needs no key handling. A direct address is a later version's call.               |
+| 4   | Does 0.1 read `mcp.deny`, a reserved key that hides a command from agents?                                                   | Not yet. It stays reserved until someone needs it.                                               |
+| 5   | The machine file becomes `<config-home>/sdlc/sdlc.yaml` when it comes over. Does `@osdlc/config-layers` let the name change? | Not checked.                                                                                     |
+| 6   | Does setup make a folder for each chosen kind, with a `.gitkeep`, or does the first `create` make it?                        | Setup makes them. Both work with corpus-schema 0.9.0.                                            |
+| 7   | A later version may hold several corpora. Does `entities` become a list?                                                     | No. A list would be a new key, and `entities` stays the one-folder form.                         |

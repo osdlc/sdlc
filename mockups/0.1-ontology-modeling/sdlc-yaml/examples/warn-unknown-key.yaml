@@ -1,0 +1,2 @@
+# A typo: the key is `corpus`. The file passes, with one warning that names `corpse`.
+corpse: docs/planning

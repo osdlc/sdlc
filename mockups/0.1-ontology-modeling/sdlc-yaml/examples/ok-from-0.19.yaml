@@ -1,0 +1,9 @@
+# Keys of sdlc 0.19. Version 0 accepts them and reads none of them.
+lease_authority: origin
+docs_site: sites/docs
+orchestrator:
+  limits:
+    total: 4
+hooks:
+  pre-commit:
+    - run: sdlc markdown check

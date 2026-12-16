@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/osdlc/sdlc/main/schema/sdlc.schema.json",
+  "title": "sdlc.yaml, version 0",
+  "description": "The keys sdlc 0.1 reads. A draft: it may change. A key that is not listed here is allowed, and a tool warns on it.",
+  "x-spec-version": 0,
+  "type": [
+    "object",
+    "null"
+  ],
+  "properties": {
+    "corpus": {
+      "description": "The folder that holds the project's corpus root file, as a path from the project root.",
+      "type": "string",
+      "default": "docs/planning",
+      "minLength": 1,
+      "allOf": [
+        {
+          "not": {
+            "pattern": "^(/|[A-Za-z]:|\\\\)"
+          },
+          "description": "relative: no leading slash, drive letter or backslash"
+        },
+        {
+          "not": {
+            "pattern": "(^|/)\\.\\.(/|$)"
+          },
+          "description": "inside the project: no `..` component"
+        },
+        {
+          "not": {
+            "pattern": "\\\\"
+          },
+          "description": "`/` between folders"
+        }
+      ]
+    },
+    "workflows": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "profiles": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "routing": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "router": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "orchestrator": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "pr_check": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "local_ci": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "pr_update": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "tracker": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "code_host": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "task": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "backlog": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "lease_authority": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "docs_site": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "paths": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "repos": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "checkout": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "host": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "log": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "pr_review": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "verify": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "quality": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "lib": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "chain": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "hooks": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "harness": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "notify": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "mcp": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "knowledge": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "issues": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "usage": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "schedules": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "runner": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    },
+    "customs": {
+      "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."
+    }
+  },
+  "additionalProperties": true
+}

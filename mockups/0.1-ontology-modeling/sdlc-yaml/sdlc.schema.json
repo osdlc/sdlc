@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/osdlc/sdlc/main/schema/sdlc.schema.json",
-  "title": "sdlc.yaml, version 0",
-  "description": "The keys sdlc 0.1 reads. A draft: it may change. A key that is not listed here is allowed, and a tool warns on it.",
+  "title": "sdlc.yaml and sdlc.local.yaml, version 0",
+  "description": "The keys sdlc 0.1 reads, in the project file and in the local one. A draft: it may change. A key that is not listed here is allowed, and a tool warns on it.",
   "x-spec-version": 0,
   "type": [
     "object",
@@ -34,6 +34,22 @@
           "description": "`/` between folders"
         }
       ]
+    },
+    "assistant": {
+      "description": "The assistant: the part of sdlc that asks a model to draft records. It SHOULD be set in sdlc.local.yaml.",
+      "type": "object",
+      "properties": {
+        "profile": {
+          "description": "The models that draft records, tried in order. Each is `tool` or `tool/model`, where the tool is a coding-agent tool installed on the machine.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(/[A-Za-z0-9][A-Za-z0-9._:-]*)?$"
+          }
+        }
+      },
+      "additionalProperties": true
     },
     "workflows": {
       "description": "A key of sdlc 0.19. Version 0 accepts it and does not read it."

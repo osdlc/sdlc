@@ -233,6 +233,11 @@
       .head p a {
         white-space: nowrap;
       }
+      .head p code {
+        font-family: var(--mono);
+        font-size: 0.88em;
+        color: var(--ink);
+      }
 
       .term {
         flex: 1 1 0;
@@ -292,6 +297,14 @@
       }
       .ln.d {
         color: var(--term-dim);
+      }
+      .ln.h {
+        color: #fff;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border-bottom: 1px solid #3d3a31;
+        margin: 2px 14px 4px;
+        padding: 0 0 2px;
       }
       .ln.q::before {
         content: '? ';
@@ -416,6 +429,19 @@
       }
       .node.new rect.box {
         stroke-width: 2.2;
+      }
+      .node.waits rect.box {
+        stroke-dasharray: 5 3;
+      }
+      .node.waits .nstate {
+        fill: var(--accent);
+        font-weight: 600;
+      }
+      .node rect.under {
+        fill: var(--card);
+        stroke: var(--k);
+        stroke-width: 1;
+        opacity: 0.55;
       }
       .node.moved .nstate {
         fill: var(--accent);
@@ -674,6 +700,9 @@
       const NODE_W = { product: 150 }
       const NODE_H = 38
       const width = (node) => NODE_W[node.kind] ?? 170
+      /** Where the stack of each kind that has no place of its own sits, left to right. */
+      const SHELF = { principle: 100, term: 280, decision: 460 }
+      const clip = (text, max) => (text.length > max ? text.slice(0, max - 1).trimEnd() + '\u2026' : text)
 
       let at = 0
       let open = null
@@ -694,8 +723,8 @@
             nodes.set(node.id, { ...node })
             if (now) fresh.nodes.add(node.id)
           }
-          for (const [id, state] of Object.entries(step.set ?? {})) {
-            nodes.get(id).state = state
+          for (const [id, change] of Object.entries(step.set ?? {})) {
+            Object.assign(nodes.get(id), change)
             if (now) fresh.moved.add(id)
           }
           for (const edge of step.edges ?? []) {
@@ -746,16 +775,46 @@
         if (types.has('product')) parts.push(`<text class="elabel" x="20" y="32">product</text>`)
         if (types.has('related')) parts.push(`<text class="elabel" x="280" y="113" text-anchor="middle">related</text>`)
         if (types.has('parent')) parts.push(`<text class="elabel" x="451" y="213">parent</text>`)
-        for (const node of nodes.values()) {
-          const w = width(node)
-          const cls = `node k-${node.kind}${fresh.nodes.has(node.id) ? ' new' : ''}${fresh.moved.has(node.id) ? ' moved' : ''}`
+        const tile = (cls, x, y, w, hover, id, state, title, under = '') =>
+          `<g class="node ${cls}" transform="translate(${x - w / 2},${y - NODE_H / 2})"><title>${esc(hover)}</title>${under}` +
+          `<rect class="box" width="${w}" height="${NODE_H}"/><rect class="bar" width="5" height="${NODE_H}"/>` +
+          `<text class="nid" x="13" y="14">${esc(id)}</text>` +
+          `<text class="nstate" x="${w - 8}" y="14">${esc(state)}</text>` +
+          `<text class="ntitle" x="13" y="29">${esc(title)}</text></g>`
+        const all = [...nodes.values()]
+        for (const node of all.filter((n) => n.x !== undefined)) {
+          const cls = [
+            `k-${node.kind}`,
+            fresh.nodes.has(node.id) ? 'new' : '',
+            fresh.moved.has(node.id) ? 'moved' : '',
+            node.review ? 'waits' : '',
+          ].join(' ')
+          const state = node.review ? 'needs review' : node.state
+          const hover = `${node.kind} ${node.id}: ${node.title} (${state})`
+          parts.push(tile(cls, node.x, node.y, width(node), hover, node.id, state, node.title))
+        }
+        // Principles, terms and decisions link to little, so each kind is one stack with a count.
+        for (const [kind, x] of Object.entries(SHELF)) {
+          const members = all.filter((n) => n.kind === kind)
+          if (members.length === 0) continue
+          const newest = members.at(-1)
+          const kit = members.filter((n) => n.kit).length
+          const cls = `k-${kind}${members.some((n) => fresh.nodes.has(n.id)) ? ' new' : ''}`
+          const more = members.length > 1 ? ` +${members.length - 1}` : ''
+          const under =
+            members.length > 1 ? `<rect class="under" x="5" y="5" width="170" height="${NODE_H}"/>` : ''
           parts.push(
-            `<g class="${cls}" transform="translate(${node.x - w / 2},${node.y - NODE_H / 2})">` +
-              `<title>${esc(node.kind)} ${esc(node.id)}: ${esc(node.title)} (${esc(node.state)})</title>` +
-              `<rect class="box" width="${w}" height="${NODE_H}"/><rect class="bar" width="5" height="${NODE_H}"/>` +
-              `<text class="nid" x="13" y="14">${esc(node.id)}</text>` +
-              `<text class="nstate" x="${w - 8}" y="14">${esc(node.state)}</text>` +
-              `<text class="ntitle" x="13" y="29">${esc(node.title)}</text></g>`,
+            tile(
+              cls,
+              x,
+              303,
+              170,
+              members.map((n) => `${n.id}: ${n.title}`).join('\n'),
+              `${members.length} ${kind.toUpperCase()}${members.length > 1 ? 'S' : ''}`,
+              kit ? `${kit} from the kit` : '',
+              clip(newest.title, 26 - more.length) + more,
+              under,
+            ),
           )
         }
         $('graph').innerHTML = parts.join('')

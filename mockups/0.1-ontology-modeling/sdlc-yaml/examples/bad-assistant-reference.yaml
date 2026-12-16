@@ -1,0 +1,3 @@
+# A reference is `tool` or `tool/model`.
+assistant:
+  profile: ["claude sonnet"]

@@ -8,23 +8,33 @@
 
 ## Purpose
 
-`sdlc.yaml` marks a folder as an sdlc project and holds the tool's settings for it. This version
-defines the keys `sdlc` 0.1 reads, and how a tool treats every other key. It is a starter: later
-versions add keys and take none away without a notice period.
+`sdlc.yaml` marks a folder as an sdlc project and holds the tool's settings for it.
+`sdlc.local.yaml`, beside it, holds one person's settings. This version defines the keys `sdlc` 0.1
+reads, and how a tool treats every other key. It is a starter: later versions add keys and take
+none away without a notice period.
 
 The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
-## The file
+## The files
 
-- The file is named `sdlc.yaml` and sits at the root of the project.
-- It is YAML, in UTF-8. Its content MUST be a mapping, or empty. An empty file is a valid project
-  with every key at its default.
-- Comments and key order carry no meaning. A tool that rewrites the file SHOULD keep both.
+| File              | Whose       | Committed | Holds                                              |
+| ----------------- | ----------- | --------- | -------------------------------------------------- |
+| `sdlc.yaml`       | The project | Yes       | What every person and agent on the project shares  |
+| `sdlc.local.yaml` | One person  | No        | What differs by person, such as the model they use |
+
+- `sdlc.yaml` sits at the root of the project. `sdlc.local.yaml`, when there is one, sits beside it.
+- Each is YAML, in UTF-8. Its content MUST be a mapping, or empty. An empty `sdlc.yaml` is a valid
+  project with every key at its default.
+- Both files take the same keys. A key set in `sdlc.local.yaml` replaces the value of that
+  top-level key in `sdlc.yaml`, whole. The two values are never merged.
+- `sdlc.local.yaml` MUST NOT be committed. `sdlc setup` adds it to `.gitignore`. A tool SHOULD warn
+  when git tracks it.
+- Comments and key order carry no meaning. A tool that rewrites a file SHOULD keep both.
 
 ## Finding the project
 
 - The project root is the nearest folder, at or above the working directory, that holds
-  `sdlc.yaml`.
+  `sdlc.yaml`. A folder with only `sdlc.local.yaml` is not a project.
 - A command that needs a project and finds none MUST exit with code 1 and say to run `sdlc setup`.
   It MUST NOT guess a root from `.git` or from `docs/planning/`.
 - `--project-root <path>` names the root and skips the search.
@@ -33,9 +43,10 @@ The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 ## Keys
 
-| Key      | Type   | Default         | Does                                                  |
-| -------- | ------ | --------------- | ----------------------------------------------------- |
-| `corpus` | string | `docs/planning` | The folder that holds the project's corpus root file. |
+| Key                 | Type            | Default         | Does                                                  |
+| ------------------- | --------------- | --------------- | ----------------------------------------------------- |
+| `corpus`            | string          | `docs/planning` | The folder that holds the project's corpus root file. |
+| `assistant.profile` | list of strings | unset           | The models that draft records, tried in order.        |
 
 ### `corpus`
 
@@ -46,8 +57,31 @@ The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
   [corpus-schema spec](https://github.com/osdlc/osdlc/blob/main/packages/conformance/corpus-schema/SPEC.md)
   defines it. A missing folder, or a folder with no root file, is an error that says to run
   `sdlc setup`.
+- It SHOULD be set in `sdlc.yaml`, since every person on the project reads the same corpus.
 
-## The two files
+### `assistant.profile`
+
+The assistant is the part of `sdlc` that asks a model to draft records, which a person then
+reviews. The model is the person's own: `sdlc` reaches it through a coding-agent tool that is
+installed and signed in on their machine.
+
+- The value is a list of references, tried in order. The first whose tool is installed and usable
+  is the one that runs.
+- A reference is `tool` or `tool/model`: `claude`, `claude/sonnet`, `codex/gpt-5`. The tool is one
+  `@osdlc/agent-call` has an adapter for. The model is a name that tool knows; with none, the tool's
+  own default runs.
+- Unset means there is no assistant. A command that needs one MUST exit with code 1 and say how to
+  set it. It MUST NOT pick a model for the person.
+- `sdlc` MUST NOT read, hold or ask for an API key. The tool it calls owns its sign-in.
+- It SHOULD be set in `sdlc.local.yaml`, since the tools on a machine differ by person. A project
+  MAY set it in `sdlc.yaml` as a default for a team that shares one tool.
+- A reference whose tool is unknown, or whose model the tool is known not to have, is an error
+  that names the nearest valid one. A model the tool may have, and `sdlc` does not know, is a
+  warning.
+- This is the reference form of `sdlc` 0.19, without its effort levels, context sizes, wildcards
+  and named `profiles:` entries. Those are a later version's.
+
+## The corpus root file
 
 | File                      | Read by                | Says                                            |
 | ------------------------- | ---------------------- | ----------------------------------------------- |
@@ -78,18 +112,19 @@ An unknown key is a warning and never an error. A newer `sdlc` may have written 
 ## Bad values
 
 A value that breaks a rule of a key this version defines is an error. The tool MUST exit with code
-1 and print one line for each, as `sdlc.yaml: <key>: <rule>`. It MUST NOT fall back to the default.
+1 and print one line for each, as `<file>: <key>: <rule>`. It MUST NOT fall back to the default.
 
-## Checking a file
+## Checking the files
 
-`sdlc config check` checks the project's `sdlc.yaml` against this spec.
+`sdlc config check` checks the project's `sdlc.yaml`, and its `sdlc.local.yaml` when there is one,
+against this spec. It prints a result for each file.
 
-| Result                     | Output                                                                       | Exit |
-| -------------------------- | ---------------------------------------------------------------------------- | ---- |
-| Valid                      | `ok: sdlc.yaml: spec version 0, <n> key(s) set`                              | 0    |
-| Valid, with an unknown key | `warning: sdlc.yaml: <key>: not a key of spec version 0`, then the `ok` line | 0    |
-| A bad value                | `sdlc.yaml: <key>: <rule>`, then `sdlc.yaml: <n> error(s)`                   | 1    |
-| No `sdlc.yaml`             | `sdlc: no sdlc.yaml here or in any folder above`                             | 1    |
+| Result                     | Output                                                                    | Exit |
+| -------------------------- | ------------------------------------------------------------------------- | ---- |
+| Valid                      | `ok: <file>: spec version 0, <n> key(s) set`                              | 0    |
+| Valid, with an unknown key | `warning: <file>: <key>: not a key of spec version 0`, then the `ok` line | 0    |
+| A bad value                | `<file>: <key>: <rule>`, then `<file>: <n> error(s)`                      | 1    |
+| No `sdlc.yaml`             | `sdlc: no sdlc.yaml here or in any folder above`                          | 1    |
 
 The schema ships in the package. An editor checks a file as it is typed when its first line names
 the schema:
@@ -104,27 +139,37 @@ corpus: docs/planning
 The files in [examples/](examples/) are the test cases. A name that starts with `ok` MUST pass, one
 that starts with `warn` MUST pass with one warning, and one that starts with `bad` MUST fail.
 
-| File                                                        | Shows                           |
-| ----------------------------------------------------------- | ------------------------------- |
-| [ok-setup.yaml](examples/ok-setup.yaml)                     | What `sdlc setup` writes        |
-| [ok-empty.yaml](examples/ok-empty.yaml)                     | An empty file: every default    |
-| [ok-from-0.19.yaml](examples/ok-from-0.19.yaml)             | A file with keys of `sdlc` 0.19 |
-| [warn-unknown-key.yaml](examples/warn-unknown-key.yaml)     | A typo in a key                 |
-| [bad-absolute.yaml](examples/bad-absolute.yaml)             | `corpus` as an absolute path    |
-| [bad-leaves-project.yaml](examples/bad-leaves-project.yaml) | `corpus` with a `..` component  |
-| [bad-type.yaml](examples/bad-type.yaml)                     | `corpus` as a list              |
+| File                                                                  | Shows                                    |
+| --------------------------------------------------------------------- | ---------------------------------------- |
+| [ok-setup.yaml](examples/ok-setup.yaml)                               | The `sdlc.yaml` that `sdlc setup` writes |
+| [ok-local-assistant.yaml](examples/ok-local-assistant.yaml)           | The `sdlc.local.yaml` it writes          |
+| [ok-empty.yaml](examples/ok-empty.yaml)                               | An empty file: every default             |
+| [ok-from-0.19.yaml](examples/ok-from-0.19.yaml)                       | A file with keys of `sdlc` 0.19          |
+| [warn-unknown-key.yaml](examples/warn-unknown-key.yaml)               | A typo in a key                          |
+| [bad-absolute.yaml](examples/bad-absolute.yaml)                       | `corpus` as an absolute path             |
+| [bad-leaves-project.yaml](examples/bad-leaves-project.yaml)           | `corpus` with a `..` component           |
+| [bad-type.yaml](examples/bad-type.yaml)                               | `corpus` as a list                       |
+| [bad-assistant-profile.yaml](examples/bad-assistant-profile.yaml)     | `assistant.profile` as one string        |
+| [bad-assistant-reference.yaml](examples/bad-assistant-reference.yaml) | A reference that is not `tool/model`     |
+
+The schema checks the shape of a reference. Whether its tool and model exist is the tool's check,
+against what is installed, and no example file covers it.
 
 ## Not in version 0
 
-- `sdlc.local.yaml` and a file for the whole machine. `sdlc` 0.19 layers them over `sdlc.yaml`.
+- A file for the whole machine. `sdlc` 0.19 layers one under the other two.
 - More than one corpus in a project.
+- Named `profiles:`, and which model does which kind of work.
+- A model reached by an address and a key, with no coding-agent tool between.
 - Every key of the later stages: workflows, the loop, checks, pull requests, harnesses.
 
 ## Open questions
 
 | #   | Question                                                                                   | Recommendation                                                                     |
 | --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| 1   | Does the file state its spec version?                                                      | No key. The schema's `$id` carries it, and the tool knows which it reads.          |
+| 1   | Does a file state its spec version?                                                        | No key. The schema's `$id` carries it, and the tool knows which it reads.          |
 | 2   | `sdlc` 0.19 has no `corpus` key and fixes the folder as `docs/planning`. Does it gain one? | Yes, with the same default, so both tools agree on one file.                       |
-| 3   | Does 0.1 read `mcp.deny`, a 0.19 key that hides a command from agents?                     | Not yet. It is a later key until someone needs it.                                 |
-| 4   | Is `corpus` the right name, given that a later version may hold several?                   | Yes. A list would be a new key, `corpora`, and `corpus` stays the one-corpus form. |
+| 3   | `sdlc` 0.19 has no `assistant` key. It names a model with `profile:` under each feature.   | Keep that shape: `assistant.profile` here, read the same way as `verify.profile`.  |
+| 4   | Is a coding-agent tool the only way to reach a model?                                      | In 0.1, yes. It needs no key handling. A direct address is a later version's call. |
+| 5   | Does 0.1 read `mcp.deny`, a 0.19 key that hides a command from agents?                     | Not yet. It is a later key until someone needs it.                                 |
+| 6   | Is `corpus` the right name, given that a later version may hold several?                   | Yes. A list would be a new key, `corpora`, and `corpus` stays the one-corpus form. |

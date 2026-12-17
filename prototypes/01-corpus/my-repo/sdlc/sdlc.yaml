@@ -1,0 +1,2 @@
+# Marks this folder's parent as an sdlc project. `entities` is the one key the first release reads.
+entities: sdlc/entities

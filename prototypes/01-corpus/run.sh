@@ -6,7 +6,7 @@ cd "$(dirname "$0")" || exit 1
 
 bin="$PWD/node_modules/.bin"
 PATH="$bin:$PATH"
-corpus=docs/planning
+corpus=sdlc/entities
 
 step() { printf '\n== %s\n' "$1"; }
 # Runs a command, shows it, and prints its exit code.
@@ -17,7 +17,6 @@ show() {
 }
 # A fresh copy of the project in work/, which is below node_modules, so the profile resolves.
 copy() {
-  rm -rf "work/$1"
   mkdir -p work
   cp -R my-repo "work/$1"
   cd "work/$1" || exit 1

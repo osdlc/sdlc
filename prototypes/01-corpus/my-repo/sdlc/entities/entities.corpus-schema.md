@@ -6,6 +6,6 @@ extends:
 uses: [sdlc/products, sdlc/capabilities, sdlc/drivers, sdlc/principles, sdlc/terms, sdlc/decisions]
 ---
 
-# Planning
+# Entities
 
 What Trailhead is, who it is for and what was decided. The kinds come from the sdlc profile.

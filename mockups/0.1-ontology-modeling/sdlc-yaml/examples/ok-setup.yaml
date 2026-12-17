@@ -1,0 +1,3 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/osdlc/sdlc/main/schema/sdlc.schema.json
+# The project's sdlc config. The keys are in the sdlc.yaml spec, version 0.
+entities: sdlc/entities

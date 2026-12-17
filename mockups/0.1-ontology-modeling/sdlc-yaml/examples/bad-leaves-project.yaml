@@ -1,0 +1,2 @@
+# entities must stay inside the project.
+entities: ../shared/entities

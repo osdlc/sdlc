@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/osdlc/sdlc/main/schema/sdlc.schema.json",
+  "title": "sdlc.yaml, version 0",
+  "description": "The keys sdlc 0.1 reads in sdlc/sdlc.yaml. A draft: it may change. A key that is not listed here is allowed, and a tool warns on it.",
+  "x-spec-version": 0,
+  "type": [
+    "object",
+    "null"
+  ],
+  "properties": {
+    "entities": {
+      "description": "The folder that holds the entity documents: the project's corpus root file and its records.",
+      "$ref": "#/$defs/path",
+      "default": "sdlc/entities"
+    },
+    "workflows": { "$ref": "#/$defs/reserved" },
+    "profiles": { "$ref": "#/$defs/reserved" },
+    "routing": { "$ref": "#/$defs/reserved" },
+    "router": { "$ref": "#/$defs/reserved" },
+    "orchestrator": { "$ref": "#/$defs/reserved" },
+    "pr_check": { "$ref": "#/$defs/reserved" },
+    "local_ci": { "$ref": "#/$defs/reserved" },
+    "pr_update": { "$ref": "#/$defs/reserved" },
+    "tracker": { "$ref": "#/$defs/reserved" },
+    "code_host": { "$ref": "#/$defs/reserved" },
+    "task": { "$ref": "#/$defs/reserved" },
+    "backlog": { "$ref": "#/$defs/reserved" },
+    "lease_authority": { "$ref": "#/$defs/reserved" },
+    "docs_site": { "$ref": "#/$defs/reserved" },
+    "paths": { "$ref": "#/$defs/reserved" },
+    "repos": { "$ref": "#/$defs/reserved" },
+    "checkout": { "$ref": "#/$defs/reserved" },
+    "host": { "$ref": "#/$defs/reserved" },
+    "log": { "$ref": "#/$defs/reserved" },
+    "pr_review": { "$ref": "#/$defs/reserved" },
+    "verify": { "$ref": "#/$defs/reserved" },
+    "quality": { "$ref": "#/$defs/reserved" },
+    "lib": { "$ref": "#/$defs/reserved" },
+    "chain": { "$ref": "#/$defs/reserved" },
+    "hooks": { "$ref": "#/$defs/reserved" },
+    "harness": { "$ref": "#/$defs/reserved" },
+    "notify": { "$ref": "#/$defs/reserved" },
+    "mcp": { "$ref": "#/$defs/reserved" },
+    "knowledge": { "$ref": "#/$defs/reserved" },
+    "issues": { "$ref": "#/$defs/reserved" },
+    "usage": { "$ref": "#/$defs/reserved" },
+    "schedules": { "$ref": "#/$defs/reserved" },
+    "runner": { "$ref": "#/$defs/reserved" },
+    "customs": { "$ref": "#/$defs/reserved" }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "reserved": {
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
+    },
+    "path": {
+      "description": "A project path: from the project root, relative, inside the project, with `/` between folders. Never a machine path.",
+      "type": "string",
+      "minLength": 1,
+      "allOf": [
+        {
+          "not": {
+            "pattern": "^(/|[A-Za-z]:)"
+          },
+          "description": "relative: no leading slash or drive letter"
+        },
+        {
+          "not": {
+            "pattern": "(^|/)\\.\\.(/|$)"
+          },
+          "description": "inside the project: no `..` component"
+        },
+        {
+          "not": {
+            "pattern": "\\\\"
+          },
+          "description": "`/` between folders"
+        },
+        {
+          "not": {
+            "pattern": "^~"
+          },
+          "description": "not under `~`: a machine path is not taken from this file"
+        }
+      ]
+    }
+  }
+}

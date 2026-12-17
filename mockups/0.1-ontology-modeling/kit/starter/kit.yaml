@@ -1,0 +1,32 @@
+kit: starter
+version: 1
+title: Starter
+about: 'Three principles for any project, and the six words sdlc 0.1 uses.'
+items:
+  - key: starter/small-reviewable-changes
+    kind: principle
+    file: principles/small-reviewable-changes.md
+  - key: starter/one-source-of-truth
+    kind: principle
+    file: principles/one-source-of-truth.md
+  - key: starter/write-down-why
+    kind: principle
+    file: principles/write-down-why.md
+  - key: starter/product
+    kind: term
+    file: terms/product.md
+  - key: starter/driver
+    kind: term
+    file: terms/driver.md
+  - key: starter/capability
+    kind: term
+    file: terms/capability.md
+  - key: starter/principle
+    kind: term
+    file: terms/principle.md
+  - key: starter/term
+    kind: term
+    file: terms/term.md
+  - key: starter/decision
+    kind: term
+    file: terms/decision.md

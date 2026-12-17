@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sdlc 0.1: ontology modeling (mockup)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f3efe6;
+        --paper-2: #e9e4d7;
+        --card: #faf7f0;
+        --ink: #1b1a17;
+        --ink-2: #5f5a50;
+        --line: #cdc6b5;
+        --grid: rgba(27, 26, 23, 0.055);
+        --accent: #d9431f;
+        --term-bg: #15140f;
+        --term-ink: #e8e2d3;
+        --term-dim: #8b8576;
+        --ok: #7fc47a;
+        --err: #ff7a61;
+        --warn: #e9b949;
+        --k-product: #d9431f;
+        --k-driver: #b97c00;
+        --k-capability: #127a6a;
+        --k-principle: #3558c9;
+        --k-term: #8a45bd;
+        --k-decision: #5d6773;
+        --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+        --sans: 'IBM Plex Sans', 'Helvetica Neue', sans-serif;
+        --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      }
+      [data-theme='dark'] {
+        --paper: #11100e;
+        --paper-2: #1a1916;
+        --card: #171613;
+        --ink: #ece6d8;
+        --ink-2: #a39c8c;
+        --line: #37342d;
+        --grid: rgba(236, 230, 216, 0.045);
+        --accent: #ff6a45;
+        --term-bg: #090908;
+        --k-product: #ff6a45;
+        --k-driver: #e0a526;
+        --k-capability: #38b7a3;
+        --k-principle: #7f9bff;
+        --k-term: #c58af0;
+        --k-decision: #9aa5b2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 24px 24px;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.45;
+        transition:
+          background-color 0.25s,
+          color 0.25s;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 3px;
+      }
+
+      /* Masthead: the name, the step ruler, the theme switch. */
+      .mast {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 28px;
+        padding: 12px 28px;
+        border-bottom: 2px solid var(--ink);
+        background: var(--paper);
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        white-space: nowrap;
+      }
+      .brand b {
+        font-family: var(--mono);
+        font-weight: 600;
+        font-size: 17px;
+        letter-spacing: -0.02em;
+      }
+      .brand i {
+        font-family: var(--serif);
+        font-size: 22px;
+        line-height: 1;
+      }
+      .tag {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--paper);
+        background: var(--accent);
+        padding: 3px 7px 2px;
+      }
+      .ruler {
+        display: flex;
+        align-items: stretch;
+        min-width: 0;
+      }
+      .ruler button {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 0 4px;
+        border-left: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-2);
+        text-align: left;
+        padding-left: 6px;
+        position: relative;
+        transition: color 0.15s;
+      }
+      .ruler button::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 4px;
+        background: var(--line);
+        transition: background 0.2s;
+      }
+      .ruler button.done::after {
+        background: var(--ink);
+      }
+      .ruler button.on {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .ruler button.on::after {
+        background: var(--accent);
+      }
+      .ruler button:hover {
+        color: var(--accent);
+      }
+      .theme {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border: 1px solid var(--ink);
+        padding: 5px 10px 4px;
+      }
+      .theme:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      /* Stage: the step and its terminal on the left, the model and the repo on the right. */
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+        min-height: 0;
+      }
+      .left,
+      .right {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 22px 28px 20px;
+        gap: 16px;
+      }
+      .left {
+        border-right: 1px solid var(--line);
+      }
+      .head {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 18px;
+        align-items: start;
+      }
+      .num {
+        font-family: var(--serif);
+        font-size: 92px;
+        line-height: 0.82;
+        color: transparent;
+        -webkit-text-stroke: 1.5px var(--accent);
+        letter-spacing: -0.03em;
+        padding-top: 4px;
+      }
+      .head h1 {
+        margin: 0 0 8px;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 38px;
+        line-height: 1.04;
+        letter-spacing: -0.01em;
+      }
+      .head p {
+        margin: 0;
+        max-width: 56ch;
+        color: var(--ink-2);
+      }
+      .head p a {
+        white-space: nowrap;
+      }
+      .head p code {
+        font-family: var(--mono);
+        font-size: 0.88em;
+        color: var(--ink);
+      }
+
+      .term {
+        flex: 1 1 0;
+        min-height: 180px;
+        overflow: auto;
+        background: var(--term-bg);
+        color: var(--term-ink);
+        border: 1px solid var(--ink);
+        box-shadow: 6px 6px 0 var(--ink);
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.62;
+        padding: 0 0 14px;
+      }
+      [data-theme='dark'] .term {
+        border-color: var(--line);
+        box-shadow: 6px 6px 0 var(--line);
+      }
+      .term .bar {
+        position: sticky;
+        top: 0;
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 14px 5px;
+        margin-bottom: 10px;
+        background: var(--term-bg);
+        border-bottom: 1px solid #33312a;
+        color: var(--term-dim);
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .ln {
+        padding: 0 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-height: 1.62em;
+        animation: line 0.28s both;
+        animation-delay: calc(var(--n) * 38ms);
+      }
+      .ln.c {
+        color: #fff;
+        font-weight: 500;
+      }
+      .ln.c::before {
+        content: '$ ';
+        color: var(--accent);
+      }
+      .ln.k {
+        color: var(--ok);
+      }
+      .ln.e {
+        color: var(--err);
+      }
+      .ln.w {
+        color: var(--warn);
+      }
+      .ln.d {
+        color: var(--term-dim);
+      }
+      .ln.h {
+        color: #fff;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border-bottom: 1px solid #3d3a31;
+        margin: 2px 14px 4px;
+        padding: 0 0 2px;
+      }
+      .ln.q::before {
+        content: '? ';
+        color: var(--warn);
+      }
+      .ln.q b {
+        color: #8fd3ff;
+        font-weight: 500;
+      }
+      @keyframes line {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--ink);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      [data-theme='dark'] .card {
+        border-color: var(--line);
+      }
+      .card > header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding: 6px 12px 5px;
+        border-bottom: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .card > header span {
+        color: var(--ink-2);
+        letter-spacing: 0.04em;
+        text-transform: none;
+      }
+
+      /* The model: one node for each record, one line for each link. */
+      .model {
+        flex: 0 0 auto;
+      }
+      .model svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 44vh;
+      }
+      .cap {
+        font-family: var(--mono);
+        font-size: 8px;
+        letter-spacing: 0.16em;
+        fill: var(--ink-2);
+      }
+      .hair {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .empty {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 19px;
+        fill: var(--ink-2);
+        text-anchor: middle;
+      }
+      .edge {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.1;
+        opacity: 0.55;
+      }
+      .edge.related {
+        stroke-dasharray: 3 4;
+        opacity: 0.8;
+      }
+      .edge.new {
+        stroke: var(--accent);
+        opacity: 1;
+        animation: fade 0.6s 0.25s both;
+      }
+      .elabel {
+        font-family: var(--mono);
+        font-size: 7.5px;
+        fill: var(--ink-2);
+      }
+      .node rect.box {
+        fill: var(--card);
+        stroke: var(--k);
+        stroke-width: 1.2;
+      }
+      .node rect.bar {
+        fill: var(--k);
+      }
+      .node .nid {
+        font-family: var(--mono);
+        font-size: 8.5px;
+        font-weight: 600;
+        fill: var(--k);
+      }
+      .node .nstate {
+        font-family: var(--mono);
+        font-size: 8px;
+        fill: var(--ink-2);
+        text-anchor: end;
+      }
+      .node .ntitle {
+        font-family: var(--sans);
+        font-size: 11.5px;
+        font-weight: 500;
+        fill: var(--ink);
+      }
+      .node.new {
+        animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .node.new rect.box {
+        stroke-width: 2.2;
+      }
+      .node.waits rect.box {
+        stroke-dasharray: 5 3;
+      }
+      .node rect.under {
+        fill: var(--card);
+        stroke: var(--k);
+        stroke-width: 1;
+        opacity: 0.55;
+      }
+      .node.waits .nstate,
+      .node.moved .nstate {
+        fill: var(--accent);
+        font-weight: 600;
+      }
+      .k-product {
+        --k: var(--k-product);
+      }
+      .k-driver {
+        --k: var(--k-driver);
+      }
+      .k-capability {
+        --k: var(--k-capability);
+      }
+      .k-principle {
+        --k: var(--k-principle);
+      }
+      .k-term {
+        --k: var(--k-term);
+      }
+      .k-decision {
+        --k: var(--k-decision);
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: scale(0.86);
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+
+      /* The repo: the tree on the left, one file on the right. */
+      .repo {
+        flex: 1 1 0;
+        min-height: 170px;
+      }
+      .repo .split {
+        display: grid;
+        grid-template-columns: minmax(150px, 0.82fr) minmax(0, 1.5fr);
+        min-height: 0;
+        flex: 1 1 0;
+      }
+      .tree {
+        overflow: auto;
+        padding: 8px 6px 10px 10px;
+        border-right: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        line-height: 1.7;
+      }
+      .tree .dir {
+        color: var(--ink-2);
+      }
+      .tree button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 4px;
+      }
+      .tree button:hover {
+        background: var(--paper-2);
+      }
+      .tree button.on {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .tree .keep {
+        color: var(--ink-2);
+        opacity: 0.6;
+      }
+      .tree .mark {
+        display: inline-block;
+        width: 1.1em;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .tree button.on .mark {
+        color: inherit;
+      }
+      .view {
+        overflow: auto;
+        margin: 0;
+        padding: 10px 14px 14px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .view .fm {
+        color: var(--ink-2);
+      }
+      .view .key {
+        color: var(--accent);
+      }
+      .view .h {
+        font-weight: 600;
+      }
+      .view .nothing {
+        color: var(--ink-2);
+        font-style: italic;
+      }
+
+      .foot {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 9px 28px;
+        border-top: 2px solid var(--ink);
+        background: var(--paper);
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+      .foot .nav {
+        display: flex;
+        gap: 8px;
+      }
+      .foot .nav button {
+        border: 1px solid var(--ink);
+        color: var(--ink);
+        padding: 5px 14px 4px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .foot .nav button.next {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .foot .nav button:hover:not(:disabled) {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .foot .nav button:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+      .foot .note {
+        margin-left: auto;
+        text-align: right;
+      }
+      kbd {
+        font: inherit;
+        border: 1px solid var(--line);
+        padding: 0 4px;
+      }
+
+      @media (max-width: 1000px) {
+        body {
+          display: block;
+        }
+        .stage {
+          display: block;
+        }
+        .left {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .term {
+          flex: none;
+          max-height: 60vh;
+        }
+        .repo .split {
+          min-height: 260px;
+        }
+        .num {
+          font-size: 64px;
+        }
+        .foot .note {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ln,
+        .node.new,
+        .edge.new {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="brand">
+        <b>sdlc 0.1</b>
+        <i>ontology modeling</i>
+        <span class="tag">mockup</span>
+      </div>
+      <nav class="ruler" id="ruler" aria-label="Steps"></nav>
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+    </header>
+
+    <main class="stage">
+      <section class="left">
+        <div class="head">
+          <div class="num" id="num" aria-hidden="true"></div>
+          <div>
+            <h1 id="title"></h1>
+            <p id="lede"></p>
+          </div>
+        </div>
+        <div class="term" id="term" tabindex="0" aria-label="Terminal"></div>
+      </section>
+
+      <section class="right">
+        <div class="card model">
+          <header>
+            The model
+            <span id="count"></span>
+          </header>
+          <svg id="graph" viewBox="0 0 560 335" role="img" aria-label="The records and the links between them"></svg>
+        </div>
+        <div class="card repo">
+          <header>
+            The repo
+            <span id="changed"></span>
+          </header>
+          <div class="split">
+            <div class="tree" id="tree"></div>
+            <pre class="view" id="view"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="nav">
+        <button type="button" id="prev">Back</button>
+        <button type="button" id="next" class="next">Next</button>
+      </div>
+      <span>
+        <kbd>&larr;</kbd>
+        <kbd>&rarr;</kbd>
+        to move,
+        <kbd>T</kbd>
+        for the theme
+      </span>
+      <span class="note">
+        Nothing here runs sdlc. The records are real: they validate against the published sdlc profile.
+      </span>
+    </footer>
+
+    <script src="steps.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      const two = (n) => String(n).padStart(2, '0')
+      const NODE_W = { product: 150 }
+      const NODE_H = 38
+      const STACK_W = 170
+      const width = (node) => NODE_W[node.kind] ?? STACK_W
+      /** Where the stack of each kind that has no place of its own sits, left to right. */
+      const SHELF = { principle: 100, term: 280, decision: 460 }
+      const clip = (text, max) => (text.length > max ? text.slice(0, max - 1).trimEnd() + '\u2026' : text)
+
+      let at = 0
+      let open = null
+      let world = null
+
+      /** Everything the repo and the model hold after step `i`, and what step `i` itself changed. */
+      function upTo(i) {
+        const files = {}
+        const nodes = new Map()
+        const edges = []
+        const fresh = { added: new Set(), changed: new Set(), nodes: new Set(), moved: new Set(), edges: new Set() }
+        STEPS.slice(0, i + 1).forEach((step, k) => {
+          const now = k === i
+          for (const [path, content] of Object.entries(step.files ?? {})) {
+            if (now) (path in files ? fresh.changed : fresh.added).add(path)
+            files[path] = content
+          }
+          for (const node of step.nodes ?? []) {
+            nodes.set(node.id, { ...node })
+            if (now) fresh.nodes.add(node.id)
+          }
+          for (const [id, change] of Object.entries(step.set ?? {})) {
+            Object.assign(nodes.get(id), change)
+            if (now) fresh.moved.add(id)
+          }
+          for (const edge of step.edges ?? []) {
+            edges.push(edge)
+            if (now) fresh.edges.add(edge)
+          }
+        })
+        return { files, nodes, edges, fresh }
+      }
+
+      function drawTerminal(step) {
+        const lines = step.term.map(([kind, text = '', answer], n) => {
+          const body = kind === 'q' ? `${esc(text)} <b>${esc(answer)}</b>` : esc(text)
+          return `<div class="ln ${kind}" style="--n:${n}">${body}</div>`
+        })
+        $('term').innerHTML = `<div class="bar"><span>~/work/trailhead</span><span>zsh</span></div>` + lines.join('')
+        $('term').scrollTop = 0
+      }
+
+      /** The path of one link, by its type: up a side rail to the product, across to a driver, or up to a parent. */
+      function edgePath(edge, nodes) {
+        const from = nodes.get(edge.from)
+        const to = nodes.get(edge.to)
+        const half = NODE_H / 2
+        if (edge.type === 'parent') return `M${from.x},${from.y - half} V${to.y + half}`
+        if (edge.type === 'related') return `M${from.x - width(from) / 2},${from.y} L${to.x + width(to) / 2},${to.y}`
+        const left = from.x < to.x
+        const rail = left ? 14 : 546
+        const start = left ? from.x - width(from) / 2 : from.x + width(from) / 2
+        const end = left ? to.x - width(to) / 2 : to.x + width(to) / 2
+        return `M${start},${from.y} H${rail} V${to.y} H${end}`
+      }
+
+      function drawGraph({ nodes, edges, fresh }) {
+        const parts = [
+          `<text class="cap" x="30" y="94">WHY IT EXISTS</text>`,
+          `<text class="cap" x="360" y="94">WHAT IT DOES</text>`,
+          `<line class="hair" x1="14" x2="546" y1="270" y2="270"/>`,
+          `<text class="cap" x="30" y="281">HOW YOU WORK</text>`,
+        ]
+        if (nodes.size === 0) parts.push(`<text class="empty" x="280" y="180">Nothing is modeled yet.</text>`)
+        const types = new Set()
+        for (const edge of edges) {
+          types.add(edge.type)
+          const cls = `edge ${edge.type}${fresh.edges.has(edge) ? ' new' : ''}`
+          parts.push(`<path class="${cls}" d="${edgePath(edge, nodes)}"/>`)
+        }
+        if (types.has('product')) parts.push(`<text class="elabel" x="20" y="32">product</text>`)
+        if (types.has('related')) parts.push(`<text class="elabel" x="280" y="113" text-anchor="middle">related</text>`)
+        if (types.has('parent')) parts.push(`<text class="elabel" x="451" y="213">parent</text>`)
+        const tile = (cls, x, y, w, hover, id, state, title, under = '') =>
+          `<g class="node ${cls}" transform="translate(${x - w / 2},${y - NODE_H / 2})"><title>${esc(hover)}</title>${under}` +
+          `<rect class="box" width="${w}" height="${NODE_H}"/><rect class="bar" width="5" height="${NODE_H}"/>` +
+          `<text class="nid" x="13" y="14">${esc(id)}</text>` +
+          `<text class="nstate" x="${w - 8}" y="14">${esc(state)}</text>` +
+          `<text class="ntitle" x="13" y="29">${esc(title)}</text></g>`
+        const all = [...nodes.values()]
+        for (const node of all.filter((n) => n.x !== undefined)) {
+          const cls = [
+            `k-${node.kind}`,
+            fresh.nodes.has(node.id) ? 'new' : '',
+            fresh.moved.has(node.id) ? 'moved' : '',
+            node.review ? 'waits' : '',
+          ].join(' ')
+          const state = node.review ? 'needs review' : node.state
+          const hover = `${node.kind} ${node.id}: ${node.title} (${state})`
+          parts.push(tile(cls, node.x, node.y, width(node), hover, node.id, state, node.title))
+        }
+        // Principles, terms and decisions link to little, so each kind is one stack with a count.
+        for (const [kind, x] of Object.entries(SHELF)) {
+          const members = all.filter((n) => n.kind === kind)
+          if (members.length === 0) continue
+          const newest = members.at(-1)
+          const kit = members.filter((n) => n.kit).length
+          const waits = members.filter((n) => n.review).length
+          const cls = `k-${kind}${members.some((n) => fresh.nodes.has(n.id)) ? ' new' : ''}${members.some((n) => n.review) ? ' waits' : ''}`
+          const more = members.length > 1 ? ` +${members.length - 1}` : ''
+          const under =
+            members.length > 1 ? `<rect class="under" x="5" y="5" width="${STACK_W}" height="${NODE_H}"/>` : ''
+          parts.push(
+            tile(
+              cls,
+              x,
+              303,
+              STACK_W,
+              members.map((n) => `${n.id}: ${n.title}`).join('\n'),
+              `${members.length} ${kind.toUpperCase()}${members.length > 1 ? 'S' : ''}`,
+              waits ? `${waits} needs review` : kit ? `${kit} from the kit` : '',
+              clip(newest.title, 26 - more.length) + more,
+              under,
+            ),
+          )
+        }
+        $('graph').innerHTML = parts.join('')
+        const links = edges.length
+        $('count').textContent = nodes.size
+          ? `${nodes.size} record${nodes.size === 1 ? '' : 's'}, ${links} link${links === 1 ? '' : 's'}`
+          : 'empty'
+      }
+
+      /** The files as nested folders: { name: subtree } for a folder, { name: path } for a file. */
+      function nest(paths) {
+        const root = {}
+        for (const path of paths) {
+          const names = path.split('/')
+          let folder = root
+          names.slice(0, -1).forEach((name) => (folder = folder[name] ??= {}))
+          folder[names.at(-1)] = path
+        }
+        return root
+      }
+
+      function drawTree({ files, fresh }) {
+        const rows = []
+        const walk = (folder, depth) => {
+          const names = Object.keys(folder).sort((a, b) => {
+            const dirs = (typeof folder[b] === 'object') - (typeof folder[a] === 'object')
+            return dirs || a.localeCompare(b)
+          })
+          for (const name of names) {
+            const entry = folder[name]
+            const pad = `padding-left:${depth * 13 + 4}px`
+            if (typeof entry === 'object') {
+              rows.push(`<div class="dir" style="${pad}">${esc(name)}/</div>`)
+              walk(entry, depth + 1)
+              continue
+            }
+            const mark = fresh.added.has(entry) ? '+' : fresh.changed.has(entry) ? '~' : ''
+            const cls = [entry === open ? 'on' : '', name === '.gitkeep' ? 'keep' : ''].join(' ').trim()
+            rows.push(
+              `<button type="button" class="${cls}" style="${pad}" data-path="${esc(entry)}">` +
+                `<span class="mark">${mark}</span>${esc(name)}</button>`,
+            )
+          }
+        }
+        walk(nest(Object.keys(files)), 0)
+        $('tree').innerHTML = rows.join('')
+        $('tree').querySelector('.on')?.scrollIntoView({ block: 'nearest' })
+        const added = fresh.added.size
+        const changed = fresh.changed.size
+        $('changed').textContent =
+          [added ? `+${added} new` : '', changed ? `~${changed} changed` : ''].filter(Boolean).join(', ') ||
+          'no change in this step'
+      }
+
+      /** One file, with its frontmatter and its comments set apart from the rest. */
+      function drawFile(files) {
+        const content = files[open]
+        if (content === undefined) return ($('view').innerHTML = '')
+        if (content === '') return ($('view').innerHTML = `<span class="nothing">An empty file. It keeps the folder in git.</span>`)
+        let dashes = 0
+        const front = open.endsWith('.md')
+        const yaml = front || open.endsWith('.yaml')
+        const html = content.split('\n').map((line) => {
+          if (front && line === '---' && dashes < 2) return dashes++, `<span class="fm">---</span>`
+          const data = yaml && (!front || dashes === 1)
+          if (data && line.startsWith('#')) return `<span class="fm">${esc(line)}</span>`
+          const key = data && line.match(/^(\s*[\w-]+)(:.*)$/)
+          if (key) return `<span class="key">${esc(key[1])}</span>${esc(key[2])}`
+          if (front && dashes === 2 && line.startsWith('# ')) return `<span class="h">${esc(line)}</span>`
+          return esc(line)
+        })
+        $('view').innerHTML = html.join('\n')
+        $('view').scrollTop = 0
+      }
+
+      function drawRuler() {
+        $('ruler').innerHTML = STEPS.map((step, i) => {
+          const cls = i === at ? 'on' : i < at ? 'done' : ''
+          const current = i === at ? ' aria-current="step"' : ''
+          return `<button type="button" class="${cls}" data-step="${i}" title="${esc(step.title)}"${current}>${two(i + 1)}</button>`
+        }).join('')
+      }
+
+      function show(i) {
+        at = Math.max(0, Math.min(STEPS.length - 1, i))
+        const step = STEPS[at]
+        world = upTo(at)
+        open = step.focus in world.files ? step.focus : Object.keys(world.files)[0]
+        $('num').textContent = two(at + 1)
+        $('title').textContent = step.title
+        $('lede').innerHTML = step.lede
+        drawTerminal(step)
+        drawGraph(world)
+        drawTree(world)
+        drawFile(world.files)
+        drawRuler()
+        $('prev').disabled = at === 0
+        $('next').disabled = at === STEPS.length - 1
+        document.title = `${two(at + 1)} ${step.title} | sdlc 0.1 mockup`
+        if (location.hash !== `#${at + 1}`) history.replaceState(null, '', `#${at + 1}`)
+      }
+
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme
+        $('theme').textContent = theme === 'dark' ? 'Light' : 'Dark'
+      }
+
+      $('ruler').addEventListener('click', (event) => {
+        const button = event.target.closest('button')
+        if (button) show(Number(button.dataset.step))
+      })
+      $('tree').addEventListener('click', (event) => {
+        const button = event.target.closest('button')
+        if (!button) return
+        open = button.dataset.path
+        drawTree(world)
+        drawFile(world.files)
+      })
+      $('prev').addEventListener('click', () => show(at - 1))
+      $('next').addEventListener('click', () => show(at + 1))
+      $('theme').addEventListener('click', () =>
+        setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+      )
+      document.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return
+        if (event.key === 'ArrowRight') show(at + 1)
+        else if (event.key === 'ArrowLeft') show(at - 1)
+        else if (event.key === 'Home') show(0)
+        else if (event.key === 'End') show(STEPS.length - 1)
+        else if (event.key === 't' || event.key === 'T') $('theme').click()
+        else return
+        event.preventDefault()
+      })
+      window.addEventListener('hashchange', () => show(Number(location.hash.slice(1)) - 1 || 0))
+
+      // `?theme=dark` or `?theme=light` in the address picks the theme; else the system's choice.
+      const asked = new URLSearchParams(location.search).get('theme')
+      setTheme(asked ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+      show(Number(location.hash.slice(1)) - 1 || 0)
+    </script>
+  </body>
+</html>

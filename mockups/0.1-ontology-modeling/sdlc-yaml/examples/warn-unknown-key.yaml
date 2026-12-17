@@ -1,0 +1,2 @@
+# A typo: the key is `entities`. The file passes, with one warning that names `entites`.
+entites: sdlc/entities

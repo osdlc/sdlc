@@ -1,0 +1,2 @@
+# entities must be a path from the project root.
+entities: /tmp/elsewhere

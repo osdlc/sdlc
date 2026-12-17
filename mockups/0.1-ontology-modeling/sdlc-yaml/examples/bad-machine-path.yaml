@@ -1,0 +1,2 @@
+# A path under `~` is a fact about one machine. The project's file does not take one.
+entities: ~/notes/entities

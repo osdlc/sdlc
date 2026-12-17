@@ -1,0 +1,91 @@
+
+== 1. The project on disk
+./sdlc/entities/capabilities/C-0001-plan-a-route.md
+./sdlc/entities/decisions/D-0001-store-routes-as-gpx.md
+./sdlc/entities/drivers/DR-0001-no-signal-on-the-trail.md
+./sdlc/entities/entities.corpus-schema.md
+./sdlc/entities/principles/P-0001-works-with-no-signal.md
+./sdlc/entities/products/PR-0001-trailhead.md
+./sdlc/entities/terms/TM-0001-loop.md
+./sdlc/sdlc.yaml
+
+== 2. It validates against the sdlc profile
+$ corpus-schema validate .
+ok: entities: 1 capabilities, 1 decisions, 1 drivers, 1 principles, 1 products, 1 terms
+[exit 0]
+
+== 3. Create a record: one call writes one valid record
+$ corpus-schema new --json {"title":"Summit","created":"2026-12-15","state":"open/draft"} sdlc/entities terms TM-0002
+wrote: terms/TM-0002.md
+[exit 0]
+---
+id: TM-0002
+type: term
+title: Summit
+created: 2026-12-15
+state: open/draft
+---
+
+== 4. A record that breaks the schema is refused, and nothing is written
+$ corpus-schema new --json {"title":"Summit","created":"today"} sdlc/entities terms TM-0002
+terms/TM-0002.md: created: must match pattern "^\d{4}-\d{2}-\d{2}$"
+[exit 1]
+TM-0001-loop.md
+
+== 5. A state the kind does not list
+$ corpus-schema validate .
+capabilities/C-0001-plan-a-route.md: state: must be equal to one of the allowed values
+entities: 1 error(s)
+[exit 1]
+
+== 6. A link to a product that does not exist
+$ corpus-schema validate .
+drivers/DR-0001-no-signal-on-the-trail.md: product: "PR-0009" is not the id of a record of type sdlc/products
+entities: 1 error(s)
+[exit 1]
+
+== 7. A principle that names a standard, a kind this corpus does not use
+$ corpus-schema validate .
+principles/P-0001-works-with-no-signal.md: related: "S-0001" is not the id of a record of type sdlc/principles or sdlc/standards
+entities: 1 error(s)
+[exit 1]
+
+== 8. The same project where the profile is not installed above it
+$ corpus-schema validate .
+entities.corpus-schema.md: extends.sdlc: package @osdlc/corpus-profile-sdlc is not installed
+entities: 1 error(s)
+[exit 1]
+
+== 9. A kind folder that git would drop: empty, then with a .gitkeep
+$ corpus-schema new --json {"title":"Summit","created":"2026-12-15"} sdlc/entities terms TM-0002
+terms: no such type in entities; its types: capabilities, decisions, drivers, principles, products
+[exit 1]
+$ corpus-schema validate .
+ok: entities: 1 capabilities, 1 decisions, 1 drivers, 1 principles, 1 products, 0 terms
+[exit 0]
+
+== 10. TypeScript types from the corpus (the driver)
+export interface Drivers {
+  type: "driver"
+  schema_version?: string
+  id: string
+  state?: unknown
+  title: string
+  created: unknown
+  last_reviewed?: unknown
+  related?: unknown[]
+  tags?: string[]
+  need_human_review?: boolean
+  created_at?: unknown
+  provenance?: string
+  status?: unknown
+  description?: string
+  resource?: string
+  stale_after?: unknown
+  generated?: unknown
+  verified?: unknown[]
+  sources?: unknown[]
+  usage_window?: unknown
+  kind: unknown
+  product: Ref<"products">
+}

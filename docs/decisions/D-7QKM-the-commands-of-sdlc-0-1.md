@@ -27,9 +27,6 @@ need_human_review: true
   `need_human_review: true`. Clearing the mark is a command-line act.
 - **No model call inside `sdlc`.** Drafting is a skill that the user's own coding agent follows.
   It writes through `create`, like anyone else.
-- **The mockup differs.** The walk in [#4](https://github.com/osdlc/sdlc/pull/4) was drawn before
-  the flags of 0.19 were read. Where the two differ, this record is the later one. The
-  differences are listed under [The mockup](#the-mockup).
 
 ## Context
 
@@ -62,12 +59,12 @@ and `update` for five. No kind has `delete`.
 
 ### 2. The verbs of a kind
 
-| Command                                          | Does                                                                           | In 0.19                 |
-| ------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------- |
-| `sdlc <kind> create [slug] --title <t> [fields]` | Mints an id, checks the record against the kind's schema, then writes one file | `capability` and `term` |
-| `sdlc <kind> get <id>`                           | Shows one record: its fields, title, path and body                             | All six                 |
-| `sdlc <kind> list`                               | Lists the records of the kind                                                  | All six                 |
-| `sdlc <kind> update <id> --set <json>`           | Changes fields of one record, checked against the schema before the write      | `capability`            |
+| Command                                          | Does                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `sdlc <kind> create [slug] --title <t> [fields]` | Mints an id, checks the record against the kind's schema, then writes one file |
+| `sdlc <kind> get <id>`                           | Shows one record: its fields, title, path and body                             |
+| `sdlc <kind> list`                               | Lists the records of the kind                                                  |
+| `sdlc <kind> update <id> --set <json>`           | Changes fields of one record, checked against the schema before the write      |
 
 The flags, as `capability` has them today:
 
@@ -100,16 +97,16 @@ The flags, as `capability` has them today:
 
 ### 4. Where each command is offered
 
-| Command                                    | Reads only | Command line | MCP | HTTP |
-| ------------------------------------------ | ---------- | ------------ | --- | ---- |
-| `<kind> get`, `<kind> list`                | Yes        | Yes          | Yes | Yes  |
-| `<kind> create`, `<kind> update`           | No         | Yes          | Yes | Yes  |
-| `entities validate`, `entities get-schema` | Yes        | Yes          | Yes | Yes  |
-| `config validate`                          | Yes        | Yes          | Yes | Yes  |
-| `review list`                              | Yes        | Yes          | Yes | Yes  |
-| `review approve`                           | No         | Yes          | No  | No   |
-| `setup`, `setup plan`, `setup apply`       |            | Yes          | No  | No   |
-| `mcp start`, `mcp register`, `serve-api`   |            | Yes          | No  | No   |
+| Command                                    | Reads only | Over MCP and HTTP |
+| ------------------------------------------ | ---------- | ----------------- |
+| `<kind> get`, `<kind> list`                | Yes        | Yes               |
+| `<kind> create`, `<kind> update`           | No         | Yes               |
+| `entities validate`, `entities get-schema` | Yes        | Yes               |
+| `config validate`                          | Yes        | Yes               |
+| `review list`                              | Yes        | Yes               |
+| `review approve`                           | No         | No                |
+| `setup`, `setup plan`, `setup apply`       |            | No                |
+| `mcp start`, `mcp register`, `serve-api`   |            | No                |
 
 - That is 28 commands for an agent: 16 reads and 12 writes.
 - An MCP tool is named by the command's words joined with `_`: `capability_list`,
@@ -162,21 +159,6 @@ sign off, and git shows who did.
 | `entities migrate`                                                  | Yes                |
 | Every other noun: tasks, milestones, the loop, pull requests, hooks | Yes                |
 
-### The mockup
-
-| The mockup shows                     | This record says                           | Why                                                  |
-| ------------------------------------ | ------------------------------------------ | ---------------------------------------------------- |
-| `capability create "Plan a route"`   | `capability create --title "Plan a route"` | The first argument of `create` is the slug today     |
-| `capability update C-8FJA --state …` | `capability update C-8FJA --set '{…}'`     | 0.19's flag. See call 1.                             |
-| `capability list --product PR-7K2M`  | `capability list --filter product=…`       | 0.19's flag                                          |
-| `sdlc validate`                      | `sdlc entities validate`                   | 0.19's name. It matches the folder, `sdlc/entities`. |
-| `sdlc config check`, exit 1          | `sdlc config validate`, exit 14            | 0.19's name and code                                 |
-| `sdlc mcp`                           | `sdlc mcp start`                           | 0.19's name                                          |
-| `sdlc review`                        | `sdlc review list`                         | A noun, then a verb                                  |
-| `create --draft`                     | `create --need-human-review`               | The flag exists today                                |
-| `sdlc draft`, `sdlc skill install`   | Neither                                    | Calls 2 and 3                                        |
-| 27 tools                             | 28                                         | `entities get-schema` is added                       |
-
 ## Why
 
 - **It is an extraction.** The plugin's skills and the scripts in `sksizer/dev` call these
@@ -206,6 +188,20 @@ sign off, and git shows who did.
 
 ### Option B: the mockup's shapes
 
+The walk in [#4](https://github.com/osdlc/sdlc/pull/4) was drawn before the flags of 0.19 were read.
+It differs from option A in eight places:
+
+| The mockup                           | Option A                                   | Why A                                                |
+| ------------------------------------ | ------------------------------------------ | ---------------------------------------------------- |
+| `capability create "Plan a route"`   | `capability create --title "Plan a route"` | The first argument of `create` is the slug today     |
+| `capability update C-8FJA --state …` | `capability update C-8FJA --set '{…}'`     | 0.19's flag. See call 1.                             |
+| `capability list --product PR-7K2M`  | `capability list --filter product=…`       | 0.19's flag                                          |
+| `sdlc validate`                      | `sdlc entities validate`                   | 0.19's name. It matches the folder, `sdlc/entities`. |
+| `sdlc config check`, exit 1          | `sdlc config validate`, exit 14            | 0.19's name and code                                 |
+| `sdlc mcp`                           | `sdlc mcp start`                           | 0.19's name                                          |
+| `sdlc review`                        | `sdlc review list`                         | A noun, then a verb                                  |
+| `create --draft`                     | `create --need-human-review`               | The flag exists today                                |
+
 - For: friendlier at a terminal. The title is the first argument, a state moves with `--state`,
   and `sdlc validate` is one word.
 - Against: each differs from 0.19 for no gain an agent or a script feels. The skills and the
@@ -222,7 +218,6 @@ no kind word.
 
 ## Consequences
 
-- `create` for four kinds and `update` for five are new code, not a move.
 - The black-box cases for 0.1 are written against the tables in this record.
 - The mockup, its skill and its README change to these shapes once this is ruled.
 - The tasks of the first-release milestone in `sksizer/dev` say MCP and HTTP are read-only. They
@@ -238,7 +233,7 @@ Calls for the owner, each with a recommendation.
 | 1   | Does `update` take the field flags of `create`, such as `--state`, beside `--set`? | Yes. It adds to 0.19 and breaks nothing, and moving a state is the most common edit at a terminal.    |
 | 2   | Is `sdlc draft "<request>"`, which starts a coding agent with the skill, in 0.1?   | No. The skill alone does the work from inside the agent. `draft` needs agent detection and launching. |
 | 3   | Is there an `sdlc skill install`?                                                  | No. Setup writes the skill, and `setup apply` writes it again.                                        |
-| 4   | Are `search` and `related` in 0.1? 0.19 has both for all six kinds.                | Later. `list --filter` and `get` are enough for a model of this size.                                 |
+| 4   | Are `search` and `related` in 0.1?                                                 | Later. `list --filter` and `get` are enough for a model of this size.                                 |
 | 5   | Does an `update` over MCP put the mark back on a record a person signed off?       | Yes. One rule: a record an agent last wrote waits for a person.                                       |
 | 6   | Is a write over HTTP marked like a write over MCP?                                 | Yes. One rule for both adapters. A page with a person at it can earn an exception later.              |
 | 7   | Does 0.1 have `config get`, `set`, `list` and `explain`?                           | No. The file has one key.                                                                             |

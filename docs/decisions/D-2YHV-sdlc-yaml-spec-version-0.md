@@ -67,12 +67,10 @@ Adopt the draft spec as version 0. Its points:
 | 11  | Layers              | None. No local file and no machine file. `sdlc/.local/` is reserved, and version 0 writes nothing there.                                                                                                        | Folder ruled 2026-12-16. No local file proposed.       |
 | 12  | Another location    | No `SDLC_CONFIG`. `--project-root` is the one way to point elsewhere.                                                                                                                                           | Proposed                                               |
 | 13  | Trust               | No gate. The file names no command to run. A version that adds such a key brings the gate with it.                                                                                                              | Proposed                                               |
-| 14  | A version marker    | None in the file. The schema's `$id` carries the version.                                                                                                                                                       | Proposed. See call 1.                                  |
-| 15  | The check           | `sdlc config validate` checks a file against the spec. An invalid file exits 14.                                                                                                                                | Follows [D-7QKM](D-7QKM-the-commands-of-sdlc-0-1.md)   |
-| 16  | The form            | `SPEC.md`, `sdlc.schema.json` in JSON Schema draft 2020-12, and `examples/`. A file named `ok-…` must pass, `warn-…` must pass with one warning, `bad-…` must fail.                                             | Proposed                                               |
+| 14  | A version marker    | None in the file. The schema states the version, as `x-spec-version`.                                                                                                                                           | Proposed. See call 1.                                  |
+| 15  | The form            | `SPEC.md`, `sdlc.schema.json` in JSON Schema draft 2020-12, and `examples/`. A file named `ok-…` must pass, `warn-…` must pass with one warning, `bad-…` must fail.                                             | Proposed                                               |
 
-The draft spec says `sdlc config check` and exit 1 in point 15's place. It changes to match once
-[D-7QKM](D-7QKM-the-commands-of-sdlc-0-1.md) is ruled.
+Which command checks a file, and its exit codes, are in [D-7QKM](D-7QKM-the-commands-of-sdlc-0-1.md).
 
 What the file looks like after `sdlc setup`:
 
@@ -100,12 +98,12 @@ entities: sdlc/entities
 
 ## Prior art
 
-| System or pattern             | What it does                                                                           | Source                                                                                                      | Verdict                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `sdlc` 0.19 config            | The table under Context                                                                | `solutions/ontological/conventions/sdlc-yaml.md` and `lib/config/load.ts` in `sksizer/dev`, read 2026-12-16 | Borrow the unknown-key rule and exit 14. Leave the layers and the 34 sections. |
-| `@osdlc/config-layers` 0.13.1 | Loads a project, local and machine file, with per-OS config folders and a `paths:` map | The package on npm                                                                                          | Not used in version 0, which has one file. It comes back with the layers.      |
-| corpus-schema spec            | A corpus is marked by a root file that names its kinds. Its spec is prose plus cases.  | `packages/conformance/corpus-schema/SPEC.md` in `osdlc/osdlc`                                               | Adopt the form. Leave the kinds to it.                                         |
-| The YAML language server      | Checks a file as it is typed when a comment on its first line names a JSON Schema      | The `$schema` comment, as in the example above                                                              | Adopt. The address does not answer until the schema is on `main`.              |
+| System or pattern             | What it does                                                                           | Source                                                                                                      | Verdict                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `sdlc` 0.19 config            | The table under Context                                                                | `solutions/ontological/conventions/sdlc-yaml.md` and `lib/config/load.ts` in `sksizer/dev`, read 2026-12-16 | Borrow the unknown-key rule. Leave the layers and the 34 sections.        |
+| `@osdlc/config-layers` 0.13.1 | Loads a project, local and machine file, with per-OS config folders and a `paths:` map | The package on npm                                                                                          | Not used in version 0, which has one file. It comes back with the layers. |
+| corpus-schema spec            | A corpus is marked by a root file that names its kinds. Its spec is prose plus cases.  | `packages/conformance/corpus-schema/SPEC.md` in `osdlc/osdlc`                                               | Adopt the form. Leave the kinds to it.                                    |
+| The YAML language server      | Checks a file as it is typed when a comment on its first line names a JSON Schema      | The `$schema` comment, as in the example above                                                              | Adopt. The address does not answer until the schema is on `main`.         |
 
 ## Options considered
 
@@ -139,8 +137,7 @@ The entity documents are always in `sdlc/entities`, and that folder's root file 
 
 - The spec, the schema and the examples move out of the mockup folder to a home of their own in
   `osdlc/sdlc`. The schema has to be at the address the first line of the file names.
-- `sksizer/dev` moves `sdlc.yaml` to `sdlc/sdlc.yaml` in its one migration. Its file was checked
-  against the draft schema and passes with no warning.
+- `sksizer/dev` moves `sdlc.yaml` to `sdlc/sdlc.yaml` in its one migration.
 - Each later stage that adds a key writes the key into the spec first, and takes it off the
   reserved list.
 - The example files become the config cases of the black-box suite.
@@ -151,20 +148,18 @@ The entity documents are always in `sdlc/entities`, and that folder's root file 
 
 Calls for the owner, each with a recommendation.
 
-| #   | Call                                                                                                                         | Recommendation                                                                        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 1   | Does a file state its spec version?                                                                                          | No key. The schema's `$id` carries it, and the tool knows which it reads.             |
-| 2   | Where do the spec, schema and examples live in `osdlc/sdlc`, and is the schema address on `main` or on a tag?                | `spec/sdlc-yaml/`, with the schema also at `schema/sdlc.schema.json` on `main`.       |
-| 3   | Does setup make a folder for each chosen kind, with a `.gitkeep`, or does the first `create` make it?                        | Setup makes them. Both work with corpus-schema 0.9.0.                                 |
-| 4   | Does 0.1 read `mcp.deny`, a reserved key that hides a command from agents?                                                   | Not yet. It stays reserved until someone needs it.                                    |
-| 5   | A later version may hold several corpora. Does `entities` become a list?                                                     | No. A list would be a new key, and `entities` stays the one-folder form.              |
-| 6   | The machine file becomes `<config-home>/sdlc/sdlc.yaml` when it comes over. Does `@osdlc/config-layers` let the name change? | Not checked. It does not block version 0.                                             |
-| 7   | Who keeps the reserved list in step with 0.19?                                                                               | A test in `sksizer/dev` that checks its own `sdlc.yaml` against the published schema. |
+| #   | Call                                                                                                          | Recommendation                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1   | Does a file state its spec version?                                                                           | No key. The schema states it, as `x-spec-version`, and the tool knows which it reads. |
+| 2   | Where do the spec, schema and examples live in `osdlc/sdlc`, and is the schema address on `main` or on a tag? | `spec/sdlc-yaml/`, with the schema also at `schema/sdlc.schema.json` on `main`.       |
+| 3   | Does setup make a folder for each chosen kind, with a `.gitkeep`, or does the first `create` make it?         | Setup makes them. Both work with corpus-schema 0.9.0.                                 |
+| 4   | Does 0.1 read `mcp.deny`, a reserved key that hides a command from agents?                                    | Not yet. It stays reserved until someone needs it.                                    |
+| 5   | A later version may hold several corpora. Does `entities` become a list?                                      | No. A list would be a new key, and `entities` stays the one-folder form.              |
+| 6   | Who keeps the reserved list in step with 0.19?                                                                | A test in `sksizer/dev` that checks its own `sdlc.yaml` against the published schema. |
 
 ## Notes
 
 - The draft schema was checked against its example files, and each gives the result its name
-  says. No tool reads the spec yet.
+  says. The `sdlc.yaml` of `sksizer/dev` passes it with no warning. No tool reads the spec yet.
 - The layout convention in [#5](https://github.com/osdlc/sdlc/pull/5) is where the folder, the
-  `.local` rules and the way paths are written are decided. This record repeats none of it beyond
-  the file's place.
+  `.local` rules and the way paths are written are decided.

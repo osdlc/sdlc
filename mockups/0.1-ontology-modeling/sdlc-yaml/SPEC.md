@@ -17,23 +17,9 @@ The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 ## The folder
 
-Everything `sdlc` keeps in a repo is in one folder, `sdlc/`, at the project root. Its name is
-fixed: no key moves it.
-
-```
-<project root>/
-  sdlc/
-    sdlc.yaml              the project's settings       committed
-    entities/              the entity documents         committed
-    .local/                one person's, one machine's  never committed
-```
-
-- Everything under `sdlc/` is committed, except `sdlc/.local/`.
-- `sdlc/.local/` is reserved for what is one person's or one machine's. Version 0 writes nothing
-  there, and has no local config file. The layout convention says how the folder ignores itself
-  and that it MUST be safe to delete.
-- `sdlc` writes nowhere else in the repo, except a file the user asks for by name: `.mcp.json`,
-  or the skill of a coding agent, such as `.claude/skills/sdlc-model/SKILL.md`.
+`sdlc/sdlc.yaml` is in the sdlc folder, `sdlc/`, at the project root. The [layout convention](https://github.com/osdlc/sdlc/pull/5) says what the
+folder holds, what is committed, and what `sdlc/.local/` is for. Version 0 writes nothing in
+`sdlc/.local/`, and has no local config file.
 
 ## The file
 
@@ -47,12 +33,10 @@ fixed: no key moves it.
 
 - The project root is the nearest folder, at or above the working directory, that holds
   `sdlc/sdlc.yaml`.
-- A command that needs a project and finds none MUST exit with code 1 and say to run `sdlc setup`.
+- A command that needs a project and finds none MUST fail and say to run `sdlc setup`.
   It MUST NOT guess a root from `.git`, from a folder named `sdlc` with no `sdlc.yaml` in it, or
   from a folder of documents.
 - `--project-root <path>` names the root and skips the search.
-- A second `sdlc/sdlc.yaml` below the root starts a project of its own. Version 0 says no more
-  about nested projects.
 - `sdlc.yaml` at the project root, where `sdlc` 0.19 kept it, is not read. There is no fallback
   to the old layout.
 
@@ -64,13 +48,9 @@ fixed: no key moves it.
 
 ### Paths
 
-A path in this file is a project path, and one set of rules holds for every key that takes one.
-
-- It is from the project root, with `/` between folders, on every platform.
-- It MUST be relative and MUST stay inside the project: no leading `/`, no drive letter, and no
-  `..` component.
-- It MUST NOT be a machine path: one that is absolute, or under `~`. A fact about one machine does
-  not belong in a file the repo shares. Version 0 has no key that takes a machine path.
+A path in this file is a project path, as the [layout convention](https://github.com/osdlc/sdlc/pull/5) defines it: from the project root, and inside
+the project. A machine path, one that is absolute or under `~`, is an error. Version 0 has no key
+that takes a machine path.
 
 ### `entities`
 
@@ -110,24 +90,24 @@ The reserved keys are the names later versions will use: the top-level keys of `
 features come over in steps. They are listed in the schema with no rule on their value. So a
 project's file can already hold the settings of a later stage, and a typo is still caught.
 
-An unknown key is a warning and never an error. A newer `sdlc` may have written it.
+An unknown key is never an error: a newer `sdlc` may have written it.
 
 ## Bad values
 
-A value that breaks a rule of a key this version defines is an error. The tool MUST exit with code
-1 and print one line for each, as `<file>: <key>: <rule>`. It MUST NOT fall back to the default.
+A value that breaks a rule of a key this version defines is an error. The tool prints one line for
+each, as `<file>: <key>: <rule>`. It MUST NOT fall back to the default.
 
 ## Checking the files
 
-`sdlc config check` checks the file against this spec, and names it by its path from the project
-root.
+A check of the file against this spec gives one of four results. Which command runs the check, and
+its exit codes, are in the commands record, D-7QKM, in [#6](https://github.com/osdlc/sdlc/pull/6).
 
-| Result                     | Output                                                                    | Exit |
-| -------------------------- | ------------------------------------------------------------------------- | ---- |
-| Valid                      | `ok: <file>: spec version 0, <n> key(s) set`                              | 0    |
-| Valid, with an unknown key | `warning: <file>: <key>: not a key of spec version 0`, then the `ok` line | 0    |
-| A bad value                | `<file>: <key>: <rule>`, then `<file>: <n> error(s)`                      | 1    |
-| No project                 | `sdlc: no sdlc/sdlc.yaml here or in any folder above`                     | 1    |
+| Result                     | Output                                                                    |
+| -------------------------- | ------------------------------------------------------------------------- |
+| Valid                      | `ok: <file>: spec version 0, <n> key(s) set`                              |
+| Valid, with an unknown key | `warning: <file>: <key>: not a key of spec version 0`, then the `ok` line |
+| A bad value                | `<file>: <key>: <rule>`, then `<file>: <n> error(s)`                      |
+| No project                 | `sdlc: no sdlc/sdlc.yaml here or in any folder above`                     |
 
 The schema ships in the package. An editor checks a file as it is typed when its first line names
 the schema:
@@ -167,10 +147,5 @@ that starts with `warn` MUST pass with one warning, and one that starts with `ba
 
 ## Open questions
 
-| #   | Question                                                                                                                     | Recommendation                                                            |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 1   | Does a file state its spec version?                                                                                          | No key. The schema's `$id` carries it, and the tool knows which it reads. |
-| 2   | Does 0.1 read `mcp.deny`, a reserved key that hides a command from agents?                                                   | Not yet. It stays reserved until someone needs it.                        |
-| 3   | The machine file becomes `<config-home>/sdlc/sdlc.yaml` when it comes over. Does `@osdlc/config-layers` let the name change? | Not checked.                                                              |
-| 4   | Does setup make a folder for each chosen kind, with a `.gitkeep`, or does the first `create` make it?                        | Setup makes them. Both work with corpus-schema 0.9.0.                     |
-| 5   | A later version may hold several corpora. Does `entities` become a list?                                                     | No. A list would be a new key, and `entities` stays the one-folder form.  |
+The open calls on this spec are in the decision record D-2YHV, in
+[#6](https://github.com/osdlc/sdlc/pull/6).

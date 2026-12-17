@@ -68,16 +68,23 @@ const slug = (title) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 const kitPath = (item) => `${P}${item.kind}s/${item.id}-${slug(item.title)}.md`
-const kitFile = (item) => {
+/** What a kit record of each kind starts with. A principle's tags hold exactly one of the profile's four categories; other tags may sit beside it. */
+const KIT_KIND = {
+  principle: { state: 'published', tags: ['principle/project'], placeholder: 'P-0000' },
+  term: { state: 'active', tags: [], placeholder: 'TM-0000' },
+}
+/** One kit record: as setup writes it into a project, or, with `installed` false, as the kit holds it, with a placeholder id and no kit marks. */
+const kitRecord = (item, installed) => {
+  const kind = KIT_KIND[item.kind]
+  const tags = installed ? [...kind.tags, 'kit/starter/v1'] : kind.tags
   const front = FM([
-    `id: ${item.id}`,
+    `id: ${installed ? item.id : kind.placeholder}`,
     `type: ${item.kind}`,
     `title: ${item.title.includes(',') ? `"${item.title}"` : item.title}`,
     'created: 2026-12-15',
-    `state: ${item.kind === 'principle' ? 'open/published' : 'open/active'}`,
-    // A principle's tags hold exactly one of the profile's four categories; other tags may sit beside it.
-    `tags: [${item.kind === 'principle' ? 'principle/project, ' : ''}kit/starter/v1]`,
-    `provenance: "kit:${item.key}@v1"`,
+    `state: open/${kind.state}`,
+    ...(tags.length ? [`tags: [${tags.join(', ')}]`] : []),
+    ...(installed ? [`provenance: "kit:${item.key}@v1"`] : []),
   ])
   if (item.kind === 'term') return `${front}\n# ${item.title}\n\n## Definition\n\n${item.definition} ^summary\n`
   return (
@@ -85,12 +92,12 @@ const kitFile = (item) => {
     `## Statement\n\n${item.statement}\n\n## Why\n\n${item.why}\n`
   )
 }
-const KIT_FILES = Object.fromEntries(KIT.map((item) => [kitPath(item), kitFile(item)]))
+const KIT_FILES = Object.fromEntries(KIT.map((item) => [kitPath(item), kitRecord(item, true)]))
 const KIT_NODES = KIT.map((item) => ({
   id: item.id,
   kind: item.kind,
   title: item.title,
-  state: item.kind === 'principle' ? 'published' : 'active',
+  state: KIT_KIND[item.kind].state,
   kit: true,
 }))
 
@@ -203,8 +210,8 @@ const capPlan = (state) =>
   )
 
 // What an agent wrote says where it came from, and waits for a person until one signs off.
-const FROM_ASSISTANT = 'provenance: "skill:sdlc-model"'
-const drafted = (waits) => (waits ? ['need_human_review: true', FROM_ASSISTANT] : [FROM_ASSISTANT])
+const FROM_SKILL = 'provenance: "skill:sdlc-model"'
+const drafted = (waits) => (waits ? ['need_human_review: true', FROM_SKILL] : [FROM_SKILL])
 
 const capOffline = (waits) =>
   record(
@@ -641,4 +648,4 @@ const STEPS = [
   },
 ]
 
-if (typeof module !== 'undefined') module.exports = { STEPS, KIT, SKILL }
+if (typeof module !== 'undefined') module.exports = { STEPS, KIT, SKILL, SDLC_YAML, kitRecord }

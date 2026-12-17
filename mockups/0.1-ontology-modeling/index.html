@@ -433,16 +433,13 @@
       .node.waits rect.box {
         stroke-dasharray: 5 3;
       }
-      .node.waits .nstate {
-        fill: var(--accent);
-        font-weight: 600;
-      }
       .node rect.under {
         fill: var(--card);
         stroke: var(--k);
         stroke-width: 1;
         opacity: 0.55;
       }
+      .node.waits .nstate,
       .node.moved .nstate {
         fill: var(--accent);
         font-weight: 600;
@@ -699,13 +696,15 @@
       const two = (n) => String(n).padStart(2, '0')
       const NODE_W = { product: 150 }
       const NODE_H = 38
-      const width = (node) => NODE_W[node.kind] ?? 170
+      const STACK_W = 170
+      const width = (node) => NODE_W[node.kind] ?? STACK_W
       /** Where the stack of each kind that has no place of its own sits, left to right. */
       const SHELF = { principle: 100, term: 280, decision: 460 }
       const clip = (text, max) => (text.length > max ? text.slice(0, max - 1).trimEnd() + '\u2026' : text)
 
       let at = 0
       let open = null
+      let world = null
 
       /** Everything the repo and the model hold after step `i`, and what step `i` itself changed. */
       function upTo(i) {
@@ -803,13 +802,13 @@
           const cls = `k-${kind}${members.some((n) => fresh.nodes.has(n.id)) ? ' new' : ''}${members.some((n) => n.review) ? ' waits' : ''}`
           const more = members.length > 1 ? ` +${members.length - 1}` : ''
           const under =
-            members.length > 1 ? `<rect class="under" x="5" y="5" width="170" height="${NODE_H}"/>` : ''
+            members.length > 1 ? `<rect class="under" x="5" y="5" width="${STACK_W}" height="${NODE_H}"/>` : ''
           parts.push(
             tile(
               cls,
               x,
               303,
-              170,
+              STACK_W,
               members.map((n) => `${n.id}: ${n.title}`).join('\n'),
               `${members.length} ${kind.toUpperCase()}${members.length > 1 ? 'S' : ''}`,
               waits ? `${waits} needs review` : kit ? `${kit} from the kit` : '',
@@ -899,16 +898,16 @@
         }).join('')
       }
 
-      function show(i, keepFile) {
+      function show(i) {
         at = Math.max(0, Math.min(STEPS.length - 1, i))
         const step = STEPS[at]
-        const world = upTo(at)
-        if (!keepFile) open = step.focus in world.files ? step.focus : Object.keys(world.files)[0]
+        world = upTo(at)
+        open = step.focus in world.files ? step.focus : Object.keys(world.files)[0]
         $('num').textContent = two(at + 1)
         $('title').textContent = step.title
         $('lede').innerHTML = step.lede
-        if (!keepFile) drawTerminal(step)
-        if (!keepFile) drawGraph(world)
+        drawTerminal(step)
+        drawGraph(world)
         drawTree(world)
         drawFile(world.files)
         drawRuler()
@@ -931,7 +930,8 @@
         const button = event.target.closest('button')
         if (!button) return
         open = button.dataset.path
-        show(at, true)
+        drawTree(world)
+        drawFile(world.files)
       })
       $('prev').addEventListener('click', () => show(at - 1))
       $('next').addEventListener('click', () => show(at + 1))

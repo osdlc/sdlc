@@ -14,111 +14,46 @@
       "$ref": "#/$defs/path",
       "default": "sdlc/entities"
     },
-    "workflows": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "profiles": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "routing": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "router": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "orchestrator": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "pr_check": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "local_ci": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "pr_update": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "tracker": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "code_host": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "task": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "backlog": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "lease_authority": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "docs_site": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "paths": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "repos": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "checkout": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "host": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "log": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "pr_review": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "verify": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "quality": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "lib": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "chain": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "hooks": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "harness": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "notify": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "mcp": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "knowledge": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "issues": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "usage": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "schedules": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "runner": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    },
-    "customs": {
-      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
-    }
+    "workflows": { "$ref": "#/$defs/reserved" },
+    "profiles": { "$ref": "#/$defs/reserved" },
+    "routing": { "$ref": "#/$defs/reserved" },
+    "router": { "$ref": "#/$defs/reserved" },
+    "orchestrator": { "$ref": "#/$defs/reserved" },
+    "pr_check": { "$ref": "#/$defs/reserved" },
+    "local_ci": { "$ref": "#/$defs/reserved" },
+    "pr_update": { "$ref": "#/$defs/reserved" },
+    "tracker": { "$ref": "#/$defs/reserved" },
+    "code_host": { "$ref": "#/$defs/reserved" },
+    "task": { "$ref": "#/$defs/reserved" },
+    "backlog": { "$ref": "#/$defs/reserved" },
+    "lease_authority": { "$ref": "#/$defs/reserved" },
+    "docs_site": { "$ref": "#/$defs/reserved" },
+    "paths": { "$ref": "#/$defs/reserved" },
+    "repos": { "$ref": "#/$defs/reserved" },
+    "checkout": { "$ref": "#/$defs/reserved" },
+    "host": { "$ref": "#/$defs/reserved" },
+    "log": { "$ref": "#/$defs/reserved" },
+    "pr_review": { "$ref": "#/$defs/reserved" },
+    "verify": { "$ref": "#/$defs/reserved" },
+    "quality": { "$ref": "#/$defs/reserved" },
+    "lib": { "$ref": "#/$defs/reserved" },
+    "chain": { "$ref": "#/$defs/reserved" },
+    "hooks": { "$ref": "#/$defs/reserved" },
+    "harness": { "$ref": "#/$defs/reserved" },
+    "notify": { "$ref": "#/$defs/reserved" },
+    "mcp": { "$ref": "#/$defs/reserved" },
+    "knowledge": { "$ref": "#/$defs/reserved" },
+    "issues": { "$ref": "#/$defs/reserved" },
+    "usage": { "$ref": "#/$defs/reserved" },
+    "schedules": { "$ref": "#/$defs/reserved" },
+    "runner": { "$ref": "#/$defs/reserved" },
+    "customs": { "$ref": "#/$defs/reserved" }
   },
   "additionalProperties": true,
   "$defs": {
+    "reserved": {
+      "description": "Reserved for a later version. Version 0 accepts it and does not read it."
+    },
     "path": {
       "description": "A project path: from the project root, relative, inside the project, with `/` between folders. Never a machine path.",
       "type": "string",
@@ -126,9 +61,9 @@
       "allOf": [
         {
           "not": {
-            "pattern": "^(/|[A-Za-z]:|\\\\)"
+            "pattern": "^(/|[A-Za-z]:)"
           },
-          "description": "relative: no leading slash, drive letter or backslash"
+          "description": "relative: no leading slash or drive letter"
         },
         {
           "not": {

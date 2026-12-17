@@ -13,22 +13,18 @@ Nothing here runs `sdlc`. The terminal output is written by hand.
 Open [index.html](index.html) in a browser. It needs no server. The arrow keys move between steps,
 `T` switches the theme, and `#8` at the end of the address opens step 8.
 
-| File                                                     | What                                                                            |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [index.html](index.html)                                 | The page: a terminal on the left, the model and the repo on the right           |
-| [steps.js](steps.js)                                     | The steps as data: the terminal lines, the files written, the records and links |
-| [kit/starter/](kit/starter/)                             | The starter kit, in the kit format of `sdlc` 0.19                               |
-| [skill/sdlc-model/SKILL.md](skill/sdlc-model/SKILL.md)   | The skill a coding agent follows to draft records                               |
-| [write-kit.cjs](write-kit.cjs)                           | Writes `kit/starter/` and `skill/` from `steps.js`, so they agree               |
-| [sdlc-yaml/SPEC.md](sdlc-yaml/SPEC.md)                   | The starter spec for `sdlc/sdlc.yaml`, version 0                                |
-| [sdlc-yaml/sdlc.schema.json](sdlc-yaml/sdlc.schema.json) | Its JSON Schema                                                                 |
-| [sdlc-yaml/examples/](sdlc-yaml/examples/)               | Files that must pass, warn or fail                                              |
+| File                                                     | What                                                                                                  |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [index.html](index.html)                                 | The page: a terminal on the left, the model and the repo on the right                                 |
+| [steps.js](steps.js)                                     | The steps as data: the terminal lines, the files written, the records and links                       |
+| [kit/starter/](kit/starter/)                             | The starter kit, in the kit format of `sdlc` 0.19                                                     |
+| [skill/sdlc-model/SKILL.md](skill/sdlc-model/SKILL.md)   | The skill a coding agent follows to draft records                                                     |
+| [write-kit.cjs](write-kit.cjs)                           | Writes `kit/starter/`, `skill/` and `sdlc-yaml/examples/ok-setup.yaml` from `steps.js`, so they agree |
+| [sdlc-yaml/SPEC.md](sdlc-yaml/SPEC.md)                   | The starter spec for `sdlc/sdlc.yaml`, version 0                                                      |
+| [sdlc-yaml/sdlc.schema.json](sdlc-yaml/sdlc.schema.json) | Its JSON Schema                                                                                       |
+| [sdlc-yaml/examples/](sdlc-yaml/examples/)               | Files that must pass, warn or fail                                                                    |
 
 ![Step 8: one capability written by hand and two drafted by the user's agent](shots/step-08-light.png)
-
-More: [step 4, bring your own model](shots/step-04-light.png),
-[step 5, the files and the kit](shots/step-05-light.png) and
-[step 13, an agent over MCP, in the dark theme](shots/step-13-dark.png).
 
 ## The walk
 
@@ -55,37 +51,35 @@ More: [step 4, bring your own model](shots/step-04-light.png),
 Each command is declared once, on the `@osdlc/cli-tool` command tree. The command line, the MCP
 tools and the HTTP API are three views of that one declaration, all in 0.1.
 
-| Verb     | Does                                                           | Example                                                              | CLI | MCP | HTTP |
-| -------- | -------------------------------------------------------------- | -------------------------------------------------------------------- | --- | --- | ---- |
-| `create` | Writes one new record, checked against the kind's schema first | `sdlc driver create "No signal" --kind pain-point --product PR-7K2M` | Yes | Yes | Yes  |
-| `get`    | Shows one record                                               | `sdlc capability get C-8FJA`                                         | Yes | Yes | Yes  |
-| `list`   | Lists the records of a kind, with filters on its fields        | `sdlc capability list --product PR-7K2M`                             | Yes | Yes | Yes  |
-| `update` | Changes fields of one record: its state, title or links        | `sdlc capability update C-8FJA --state open/building`                | Yes | Yes | Yes  |
+| Verb     | Does                                                           | Example                                                              |
+| -------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `create` | Writes one new record, checked against the kind's schema first | `sdlc driver create "No signal" --kind pain-point --product PR-7K2M` |
+| `get`    | Shows one record                                               | `sdlc capability get C-8FJA`                                         |
+| `list`   | Lists the records of a kind, with filters on its fields        | `sdlc capability list --product PR-7K2M`                             |
+| `update` | Changes fields of one record: its state, title or links        | `sdlc capability update C-8FJA --state open/building`                |
 
 The verbs are the same for all six kinds: `product`, `driver`, `capability`, `principle`, `term`
-and `decision`. Beside them:
+and `decision`. Each is offered at the command line, over MCP and over HTTP. Beside them:
 
-| Command          | Does                                                       | CLI | MCP | HTTP |
-| ---------------- | ---------------------------------------------------------- | --- | --- | ---- |
-| `review`         | Lists the records that wait for a person                   | Yes | Yes | Yes  |
-| `review approve` | Signs records off                                          | Yes | No  | No   |
-| `validate`       | Checks every record and every link                         | Yes | Yes | Yes  |
-| `config check`   | Checks the config file against the spec                    | Yes | Yes | Yes  |
-| `setup`          | The wizard                                                 | Yes | No  | No   |
-| `draft`          | Hands a request to the user's coding agent, with the skill | Yes | No  | No   |
-| `skill install`  | Writes the skill for a coding agent                        | Yes | No  | No   |
+| Command          | Does                                                       | Over MCP and HTTP |
+| ---------------- | ---------------------------------------------------------- | ----------------- |
+| `review`         | Lists the records that wait for a person                   | Yes               |
+| `review approve` | Signs records off                                          | No                |
+| `validate`       | Checks every record and every link                         | Yes               |
+| `config check`   | Checks the config file against the spec                    | Yes               |
+| `setup`          | The wizard                                                 | No                |
+| `draft`          | Hands a request to the user's coding agent, with the skill | No                |
+| `skill install`  | Writes the skill for a coding agent                        | No                |
 
-- **No `delete`.** A record that no longer holds moves to a closed state, such as
-  `closed/retired`. A record made by mistake is removed with git.
-- **Left for later, from `sdlc` 0.19:** `search` and `related`, which every kind has there.
-- **Tool names** are the command's words joined with `_`: `capability_list`, `decision_create`.
-- **HTTP** is one address for each command, `POST /commands/capability/list`, not one for each
-  record. `GET /schema` lists the commands. It listens on `127.0.0.1` alone and every call needs
-  the token `serve-api` prints.
+- **These are the mockup's shapes.** The commands record, D-7QKM in
+  [#6](https://github.com/osdlc/sdlc/pull/6), proposes the shapes of `sdlc` 0.19 in their place.
+  It also holds what does not depend on the shape: no `delete`, the tool names, the HTTP addresses
+  and the exit codes.
 - **A write by an agent waits for a person.** `create --draft` writes a record with
   `need_human_review: true`, and the skill tells the agent to use it. A record made over MCP is
   marked the same way without the flag, with `provenance: "mcp:<client>"`. `review approve` is
-  `cli-only`, so an agent cannot sign off its own work: over HTTP the call answers 403.
+  `cli-only`, so an agent cannot sign off its own work: over HTTP the call answers 403. The
+  provenance stays after a person signs off.
 - **`--read-only`** on `sdlc mcp` offers the 15 read tools alone.
 
 ## The wizard that exists
@@ -144,9 +138,6 @@ The rules the mockup shows:
   agents the user picks.
 - Nothing about the machine is saved. `sdlc draft` looks for an agent each time, and asks when it
   finds more than one.
-- The agent writes through `sdlc create --draft`, so a record is checked against its schema before
-  it lands, and waits for a person after.
-- A person clears the review mark. The provenance stays.
 
 ## What is real
 
@@ -166,41 +157,35 @@ The rules the mockup shows:
 
 ## What it proposes
 
-Each of these is a call for the owner. The design in `docs/first-release.md` says the same for
-some; where they differ, this mockup is the later one.
+Calls for the owner that are in no other document yet:
 
-| #   | Proposal                                                                                                                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The version is 0.1.0, not 0.19.0. The tool starts its own numbers in this repo.                                                                                                                         |
-| 2   | Every kind has four verbs: `create`, `get`, `list`, `update`. `create` takes one flag for each link. There is no `delete`.                                                                              |
-| 3   | `sdlc setup` is the wizard of 0.19, cut to four sections. It shows the files and writes on a branch, `sdlc/setup`.                                                                                      |
-| 4   | Setup asks what the product is, and writes the product record. No step of 0.19 does.                                                                                                                    |
-| 5   | A new kit, `starter`: 3 principles and 6 terms. It is on by default.                                                                                                                                    |
-| 6   | Everything `sdlc` keeps in a repo is in one folder, `sdlc/`: the config as `sdlc/sdlc.yaml`, the entity documents in `sdlc/entities`. The key `entities` moves the documents; nothing moves the folder. |
-| 7   | `sdlc/.local/` is reserved for what is one person's or one machine's. 0.1 writes nothing there.                                                                                                         |
-| 8   | A path in the config is from the project root and stays inside it. An absolute path, or one under `~`, is an error.                                                                                     |
-| 9   | Each kind folder gets a `.gitkeep`, since a kind counts only when its folder exists.                                                                                                                    |
-| 10  | `sdlc/sdlc.yaml` names the entity folder. The corpus root file names the kinds. Neither file repeats the other.                                                                                         |
-| 11  | An unknown key in the config file is a warning. A bad value is an error. A key reserved for a later version passes in silence.                                                                          |
-| 12  | Drafting is a skill, `sdlc-model`, run by the user's own coding agent. `sdlc` calls no model and has no setting for one.                                                                                |
-| 13  | Setup writes the skill into the repo for the agents the user picks, as `.claude/skills/sdlc-model/SKILL.md` for Claude Code. `sdlc skill install` does the same later.                                  |
-| 14  | `sdlc draft "<request>"` starts a coding agent found on the machine, with the skill. It saves no choice.                                                                                                |
-| 15  | A record an agent wrote waits for a person: `create --draft` marks it, and so does any write over MCP. `sdlc review` lists what waits. `sdlc review approve` clears it, at a terminal only.             |
-| 16  | MCP and the HTTP API work from the start, with the four verbs: 27 commands, 12 of them writes. `--read-only` is a flag, not the default.                                                                |
-| 17  | `setup`, `draft`, `skill install` and `review approve` run at a terminal only.                                                                                                                          |
+| #   | Proposal                                                                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------ |
+| 1   | `sdlc setup` is the wizard of 0.19, cut to four sections. It shows the files and writes on a branch, `sdlc/setup`. |
+| 2   | Setup asks what the product is, and writes the product record. No step of 0.19 does.                               |
+| 3   | A new kit, `starter`: 3 principles and 6 terms. It is on by default.                                               |
+
+What else the walk shows is decided elsewhere:
+
+| What                                                                   | Where                                                             |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| The version, 0.1.0                                                     | The design, [#2](https://github.com/osdlc/sdlc/pull/2)            |
+| The commands, MCP and HTTP, writes by an agent, review, drafting       | D-7QKM, [#6](https://github.com/osdlc/sdlc/pull/6)                |
+| The folder `sdlc/`, `sdlc/.local/`, and how a path is written          | The layout convention, [#5](https://github.com/osdlc/sdlc/pull/5) |
+| The config file, unknown and reserved keys, `.gitkeep` in kind folders | D-2YHV, [#6](https://github.com/osdlc/sdlc/pull/6)                |
 
 ## What it found
 
-| #   | Finding                                                                                                                                                                                       | Effect                                                                                                                                              |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The profile has no typed link from a capability to the driver it answers. The mockup uses `related`, a list of plain links.                                                                   | The step from why to what is the centre of the model, and nothing checks that the link names a driver. It may need a field of its own.              |
-| 2   | The profile makes `related` hold a bare id, `[[DR-3QX9]]`, and corpus-schema warns on a bare id in a field with no `x-ref`.                                                                   | A capability with a `related` link cannot be written without a warning, and fails under `--strict`. The profile or the validator has to change.     |
-| 3   | `sdlc` 0.19 keeps its config at the project root, its entity documents in `docs/planning` and its state in `.sdlc/`.                                                                          | The two layouts do not mix, and on the owner's call nothing bridges them: 0.1 reads the new layout alone, and `sksizer/dev` moves in one migration. |
-| 4   | `sdlc` 0.19 already keeps one folder under `sdlc/`: its checks, in `sdlc/quality`. Its run-time state is in `.sdlc/`, and three names under that are committed by exception.                  | One folder, `sdlc/`, fits what is there. The state folder becomes `sdlc/.local/`, with no exceptions.                                               |
-| 5   | Two kit items of 0.19, a principle and a term, were given an id and nothing else. Both validate against the published profile.                                                                | Kit content moves over as it is.                                                                                                                    |
-| 6   | The `base` kit of 0.19 holds 5 standards among its 13 items, and `sdlc-terms` defines milestone, standard and task.                                                                           | Neither kit fits six kinds. 0.1 needs a kit of its own, or `base` without its standards.                                                            |
-| 7   | When a principle has tags, exactly one must be a category the profile lists, such as `principle/project`.                                                                                     | A kit principle carries its category, and the kit tag sits beside it.                                                                               |
-| 8   | corpus-schema 0.9.0 leaves a chosen kind out, in silence, when its folder is missing: `validate` passes, `--strict` too, and `new` refuses with "no such type". After a `mkdir`, `new` works. | Setup can make the folders, or the first `create` can. See open question 4 of the spec.                                                             |
+| #   | Finding                                                                                                                        | Effect                                                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The profile has no typed link from a capability to the driver it answers. The mockup uses `related`, a list of plain links.    | The step from why to what is the centre of the model, and nothing checks that the link names a driver. It may need a field of its own.               |
+| 2   | The profile makes `related` hold a bare id, `[[DR-3QX9]]`, and corpus-schema warns on a bare id in a field with no `x-ref`.    | A capability with a `related` link cannot be written without a warning, and fails under `--strict`. The profile or the validator has to change.      |
+| 3   | Two kit items of 0.19, a principle and a term, were given an id and nothing else. Both validate against the published profile. | Kit content moves over as it is.                                                                                                                     |
+| 4   | The `base` kit of 0.19 holds 5 standards among its 13 items, and `sdlc-terms` defines milestone, standard and task.            | Neither kit fits six kinds. 0.1 needs a kit of its own, or `base` without its standards.                                                             |
+| 5   | When a principle has tags, exactly one must be a category the profile lists, such as `principle/project`.                      | A kit principle carries its category, and the kit tag sits beside it.                                                                                |
+| 6   | corpus-schema 0.9.0 leaves a chosen kind out, in silence, when its folder is missing: `validate` passes, and `--strict` too.   | Setup makes the folders, or the first `create` does. See finding 7 of prototype 1, [#3](https://github.com/osdlc/sdlc/pull/3), and call 3 of D-2YHV. |
+
+How the layout of `sdlc` 0.19 differs is in the layout convention, [#5](https://github.com/osdlc/sdlc/pull/5).
 
 ## What it fakes
 

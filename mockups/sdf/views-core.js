@@ -747,7 +747,7 @@ name: sdlc-model
 description: Draft product, driver, capability, principle, term and decision records as drafts for a person to review.
 ---
 
-1. Read what exists: sdlc_*_list and sdlc_*_get over MCP.
+1. Read what exists: the <kind>_list and <kind>_get tools over MCP.
 2. Ask the user what is missing.
 3. Write each record with the kind's create tool. It is marked for review.
 4. Tell the user to open Review in SDF, or run sdlc review list.</div>`)
